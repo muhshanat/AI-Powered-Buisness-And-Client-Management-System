@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'verify_token' => env('WHATSAPP_VERIFY_TOKEN'),
+    ],
+
+    'messenger' => [
+    'verify_token' => env('MESSENGER_VERIFY_TOKEN'),
+    'page_access_token' => env('MESSENGER_PAGE_ACCESS_TOKEN'),
+],
+
 ];

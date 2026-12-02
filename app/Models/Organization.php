@@ -47,6 +47,16 @@ class Organization extends Model
     return $this->hasOne(WebsiteConnection::class);
 }
 
+public function whatsappConnection()
+{
+    return $this->hasOne(WhatsAppConnection::class);
+}
+
+public function messengerConnection()
+{
+    return $this->hasOne(MessengerConnection::class);
+}
+
     // Organization services
 public function services()
 {

@@ -277,11 +277,6 @@
 
 @section('content')
 
-<div class="connection-heading">
-    <h1>Connect Your Website</h1>
-    <p>Connect your existing website API to import and synchronize your products.</p>
-</div>
-
 @if(session('success'))
     <div class="alert-message success-message">
         {{ session('success') }}
@@ -337,23 +332,39 @@
                 >
             </div>
 
-            <div class="form-group full">
-                <label>Bearer Token</label>
-                <input
-                    type="password"
-                    name="bearer_token"
-                    placeholder="{{ $connection ? 'Enter a new token to update credentials' : 'Enter your API Bearer Token' }}"
-                    required
-                    autocomplete="new-password"
-                >
+           
+<div class="form-group full">
+    <label for="bearer_token">Bearer Token</label>
 
-                <span class="form-hint">
-                    Your token is encrypted before being stored.
-                    @if($connection)
-                        A new token is required when updating credentials.
-                    @endif
-                </span>
-            </div>
+    <div style="position: relative; width: 100%;">
+        <input
+            type="password"
+            id="bearer_token"
+            name="bearer_token"
+            value="{{ old('bearer_token', $connection?->bearer_token) }}"
+            placeholder="Enter your API Bearer Token"
+            autocomplete="off"
+            style="padding-right: 50px;"
+            @if(!$connection) required @endif
+        >
+
+        <button
+            type="button"
+            id="toggleToken"
+            aria-label="Show Bearer Token"
+            style="position:absolute; right:14px; top:50%; transform:translateY(-50%); border:none; background:transparent; cursor:pointer; color:#526b85; font-size:18px;"
+        >
+            <span id="tokenEye">👁</span>
+        </button>
+    </div>
+
+    <span class="form-hint">
+        Your token is encrypted before being stored.
+        @if($connection)
+            Your existing token is saved. Enter a new token only if you want to replace it.
+        @endif
+    </span>
+</div>
 
             <div class="form-group full">
                 <button type="submit" class="primary-btn">
@@ -560,6 +571,27 @@
 
 @push('scripts')
 <script>
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const tokenInput = document.getElementById('bearer_token');
+    const toggleButton = document.getElementById('toggleToken');
+    const eyeIcon = document.getElementById('tokenEye');
+
+    if (!tokenInput || !toggleButton || !eyeIcon) return;
+
+    toggleButton.addEventListener('click', function () {
+        if (tokenInput.type === 'password') {
+            tokenInput.type = 'text';
+            eyeIcon.textContent = '🙈';
+        } else {
+            tokenInput.type = 'password';
+            eyeIcon.textContent = '👁';
+        }
+    });
+});
+
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const startButton = document.getElementById('startSyncButton');

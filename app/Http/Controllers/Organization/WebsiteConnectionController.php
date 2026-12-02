@@ -49,72 +49,89 @@ class WebsiteConnectionController extends Controller
     /**
      * Connect or update the external website.
      */
-    public function store(Request $request)
-    {
-        $organization = $this->currentOrganization();
+  
+public function store(Request $request)
+{
+    $organization = $this->currentOrganization();
 
-        $validated = $request->validate([
-            'website_name' => ['required', 'string', 'max:255'],
-            'api_url' => ['required', 'url', 'max:2048'],
-            'bearer_token' => ['required', 'string', 'max:5000'],
-        ]);
+    $connection = $organization->websiteConnection;
 
-        try {
-            $response = Http::withToken($validated['bearer_token'])
-                ->acceptJson()
-                ->timeout(20)
-                ->get($validated['api_url']);
+    $validated = $request->validate([
+        'website_name' => ['required', 'string', 'max:255'],
+        'api_url' => ['required', 'url', 'max:2048'],
+        'bearer_token' => ['nullable', 'string', 'max:5000'],
+    ]);
 
-            if (!$response->successful()) {
-                return back()
-                    ->withErrors([
-                        'api_url' => 'API connection failed. HTTP status: '
-                            . $response->status()
-                    ])
-                    ->withInput($request->except('bearer_token'));
-            }
+    // Use the new token if entered; otherwise keep the saved token.
+    $token = filled($validated['bearer_token'] ?? null)
+        ? $validated['bearer_token']
+        : $connection?->bearer_token;
 
-            if (!is_array($response->json())) {
-                return back()
-                    ->withErrors([
-                        'api_url' => 'The website did not return valid JSON data.'
-                    ])
-                    ->withInput($request->except('bearer_token'));
-            }
+    if (!$token) {
+        return back()
+            ->withErrors([
+                'bearer_token' => 'Please enter your API Bearer Token.',
+            ])
+            ->withInput($request->except('bearer_token'));
+    }
 
-            $organization->websiteConnection()->updateOrCreate(
-                ['organization_id' => $organization->id],
-                [
-                    'website_name' => $validated['website_name'],
-                    'api_url' => $validated['api_url'],
-                    'bearer_token' => $validated['bearer_token'],
-                    'is_connected' => true,
-                ]
-            );
+    try {
+        $response = Http::withToken($token)
+            ->acceptJson()
+            ->timeout(20)
+            ->get($validated['api_url']);
 
-            return redirect()
-                ->route('organization.website-connection.index')
-                ->with('success', 'Website connected successfully!');
-
-        } catch (\Illuminate\Http\Client\ConnectionException $e) {
-
-            Log::warning('Website API connection failed', [
-                'organization_id' => $organization->id,
-                'error' => $e->getMessage(),
-            ]);
-
+        if (!$response->successful()) {
             return back()
                 ->withErrors([
-                    'api_url' => 'Could not reach the website API. Check the URL and try again.'
+                    'api_url' => 'API connection failed. HTTP status: '
+                        . $response->status(),
                 ])
                 ->withInput($request->except('bearer_token'));
         }
+
+        if (!is_array($response->json())) {
+            return back()
+                ->withErrors([
+                    'api_url' => 'The website did not return valid JSON data.',
+                ])
+                ->withInput($request->except('bearer_token'));
+        }
+
+        $organization->websiteConnection()->updateOrCreate(
+            ['organization_id' => $organization->id],
+            [
+                'website_name' => $validated['website_name'],
+                'api_url' => $validated['api_url'],
+                'bearer_token' => $token,
+                'is_connected' => true,
+            ]
+        );
+
+        return redirect()
+            ->route('organization.website-connection.index')
+            ->with('success', 'Website connected successfully!');
+
+    } catch (\Illuminate\Http\Client\ConnectionException $e) {
+
+        Log::warning('Website API connection failed', [
+            'organization_id' => $organization->id,
+            'error' => $e->getMessage(),
+        ]);
+
+        return back()
+            ->withErrors([
+                'api_url' => 'Could not reach the website API. Check the URL and try again.',
+            ])
+            ->withInput($request->except('bearer_token'));
     }
+}
 
     /**
      * Start a new product synchronization session.
      */
    
+
 
 public function sync()
 {
@@ -129,25 +146,26 @@ public function sync()
         ], 400);
     }
 
-    if ($connection->sync_status === 'running') {
-        return response()->json([
-            'success' => false,
-            'message' => 'Synchronization is already running.',
-        ], 409);
+    // Start a new sync only if no sync is currently running.
+    // Otherwise, preserve the saved progress and resume.
+    if ($connection->sync_status !== 'running') {
+        $connection->update([
+            'sync_page' => 1,
+            'sync_total' => 0,
+            'sync_processed' => 0,
+            'sync_status' => 'running',
+        ]);
     }
-
-    $connection->update([
-        'sync_page' => 1,
-        'sync_total' => 0,
-        'sync_processed' => 0,
-        'sync_status' => 'running',
-    ]);
 
     return response()->json([
         'success' => true,
-        'message' => 'Synchronization started.',
+        'message' => 'Synchronization started or resumed.',
+        'page' => $connection->sync_page,
+        'processed' => $connection->sync_processed,
+        'total' => $connection->sync_total,
     ]);
 }
+
 
     /**
      * Process one batch of products.
@@ -174,7 +192,7 @@ public function sync()
 
         // TEMPORARY TEST: Fetch only one product.
         // Change to 50 after the one-product test succeeds.
-        $perPage = 1;
+        $perPage = 10;
 
         try {
             $response = Http::withToken($connection->bearer_token)

@@ -14,7 +14,10 @@ use App\Http\Controllers\AccountSwitcherController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\Admin\AppearanceController;
 use App\Http\Controllers\Organization\DashboardController;
+use App\Http\Controllers\Organization\WhatsAppConnectionController;
 use App\Http\Controllers\Public\CustomerConversationController;
+use App\Http\Controllers\WhatsAppWebhookController;
+use App\Http\Controllers\MessengerWebhookController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
@@ -122,6 +125,19 @@ Route::middleware(['auth:organization', 'organization'])
             \App\Http\Controllers\Organization\WebsiteConnectionController::class,
             'syncedProducts'
         ])->name('website-connection.synced-products');
+
+
+        // WhatsApp Connection
+Route::get('/whatsapp-connection', [
+    WhatsAppConnectionController::class,
+    'show'
+])->name('whatsapp-connection.show');
+
+// Disconnect WhatsApp
+Route::post('/whatsapp-connection/disconnect', [
+    WhatsAppConnectionController::class,
+    'disconnect'
+])->name('whatsapp-connection.disconnect');
 
     });
 
@@ -697,6 +713,16 @@ Route::middleware('auth')->group(function () {
     ])->name('accounts.remove');
 
 });
+
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify']);
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive']);
+
+Route::get('/privacy-policy', function () {
+    return view('privacy-policy');
+})->name('privacy-policy');
+
+Route::get('/webhooks/messenger', [MessengerWebhookController::class, 'verify']);
+Route::post('/webhooks/messenger', [MessengerWebhookController::class, 'receive']);
 
 
 // Authentication Routes

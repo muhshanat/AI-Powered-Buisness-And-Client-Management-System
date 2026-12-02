@@ -11,17 +11,19 @@ class Conversation extends Model
 {
     use SoftDeletes;
 
-   protected $fillable = [
+  protected $fillable = [
     'organization_id',
     'public_token',
     'customer_name',
     'customer_email',
     'customer_phone',
+    'messenger_sender_id',
     'subject',
     'channel',
     'status',
     'last_message_at',
 ];
+
 
     protected function casts(): array
     {

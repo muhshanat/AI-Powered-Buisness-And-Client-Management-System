@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         '2fa' => \App\Http\Middleware\EnsureTwoFactorVerified::class,
         'organization' => \App\Http\Middleware\EnsureOrganizationAccess::class,
     ]);
+
+    $middleware->validateCsrfTokens(except: [
+    'webhooks/whatsapp',
+     'webhooks/messenger',
+]);
 })
 
     ->withExceptions(function (Exceptions $exceptions): void {
