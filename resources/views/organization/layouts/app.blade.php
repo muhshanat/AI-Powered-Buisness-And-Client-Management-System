@@ -313,7 +313,11 @@
     <span>Conversations</span>
 </a>
 
-           
+            <a href="{{ route('organization.social-media.index') }}"
+               class="{{ request()->routeIs('organization.social-media.*') ? 'active' : '' }}">
+                <span>◎</span>
+                <span>Social Media</span>
+            </a>
 
             <a href="#"><span>✧</span><span>AI Assistant</span></a>
 

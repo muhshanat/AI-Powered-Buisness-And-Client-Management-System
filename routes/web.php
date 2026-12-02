@@ -1,38 +1,45 @@
 
 <?php
 
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AccountSwitcherController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AppearanceController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
+use App\Http\Controllers\Admin\LoginSessionController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\TwoFactorController;
-use App\Http\Controllers\Admin\ActivityLogController;
-use App\Http\Controllers\Admin\NotificationController;
-use App\Http\Controllers\Admin\LoginSessionController;
-use App\Http\Controllers\AccountSwitcherController;
-use App\Http\Controllers\ProfilePhotoController;
-use App\Http\Controllers\Admin\AppearanceController;
+use App\Http\Controllers\MessengerWebhookController;
+use App\Http\Controllers\Organization\AppointmentController;
+use App\Http\Controllers\Organization\ConversationController;
 use App\Http\Controllers\Organization\DashboardController;
+use App\Http\Controllers\Organization\MessengerConnectionController;
+use App\Http\Controllers\Organization\OrderController;
+use App\Http\Controllers\Organization\ProductController;
+use App\Http\Controllers\Organization\ServiceController;
+use App\Http\Controllers\Organization\WebsiteConnectionController;
 use App\Http\Controllers\Organization\WhatsAppConnectionController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\Public\CustomerConversationController;
 use App\Http\Controllers\WhatsAppWebhookController;
-use App\Http\Controllers\MessengerWebhookController;
-use Illuminate\Support\Facades\Route;
+use App\Models\Admin;
+use App\Models\Organization;
+use App\Models\Role;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Route;
 
 // Home
 Route::get('/', function () {
     return view('welcome');
 });
 
-
 // Default Dashboard (Web Guard)
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
 
 // ======================================================
 // ORGANIZATION ROUTES
@@ -46,101 +53,123 @@ Route::middleware(['auth:organization', 'organization'])
         // Organization Dashboard
         Route::get('/dashboard', [
             DashboardController::class,
-            'index'
+            'index',
         ])->name('dashboard');
-
 
         // Product Management
         Route::resource(
             'products',
-            \App\Http\Controllers\Organization\ProductController::class
+            ProductController::class
         )->except(['show']);
-
 
         // Service Management
         Route::resource(
             'services',
-            \App\Http\Controllers\Organization\ServiceController::class
+            ServiceController::class
         )->except(['show']);
-
 
         // Order Management
         Route::resource(
             'orders',
-            \App\Http\Controllers\Organization\OrderController::class
+            OrderController::class
         )->only(['index', 'show', 'update']);
-
 
         // Appointment Management
         Route::resource(
             'appointments',
-            \App\Http\Controllers\Organization\AppointmentController::class
+            AppointmentController::class
         )->only(['index', 'show', 'update']);
-
 
         // Conversation Management
         Route::resource(
             'conversations',
-            \App\Http\Controllers\Organization\ConversationController::class
+            ConversationController::class
         )->only(['index', 'show', 'update']);
-
 
         // Organization Reply
         Route::post('/conversations/{conversation}/reply', [
-            \App\Http\Controllers\Organization\ConversationController::class,
-            'store'
+            ConversationController::class,
+            'store',
         ])->name('conversations.store');
-
 
         // Website API Connection
         Route::get('/website-connection', [
-            \App\Http\Controllers\Organization\WebsiteConnectionController::class,
-            'index'
+            WebsiteConnectionController::class,
+            'index',
         ])->name('website-connection.index');
-
 
         // Save Website API Credentials
         Route::post('/website-connection', [
-            \App\Http\Controllers\Organization\WebsiteConnectionController::class,
-            'store'
+            WebsiteConnectionController::class,
+            'store',
         ])->name('website-connection.store');
-
 
         // Start Product Synchronization
         Route::post('/website-connection/sync', [
-            \App\Http\Controllers\Organization\WebsiteConnectionController::class,
-            'sync'
+            WebsiteConnectionController::class,
+            'sync',
         ])->name('website-connection.sync');
-
 
         // Synchronize Products in Batches
         Route::post('/website-connection/sync-batch', [
-            \App\Http\Controllers\Organization\WebsiteConnectionController::class,
-            'syncBatch'
+            WebsiteConnectionController::class,
+            'syncBatch',
         ])->name('website-connection.sync-batch');
-
 
         // Get Synchronized Products
         Route::get('/website-connection/synced-products', [
-            \App\Http\Controllers\Organization\WebsiteConnectionController::class,
-            'syncedProducts'
+            WebsiteConnectionController::class,
+            'syncedProducts',
         ])->name('website-connection.synced-products');
 
-
         // WhatsApp Connection
-Route::get('/whatsapp-connection', [
-    WhatsAppConnectionController::class,
-    'show'
-])->name('whatsapp-connection.show');
+        Route::get('/whatsapp-connection', [
+            WhatsAppConnectionController::class,
+            'show',
+        ])->name('whatsapp-connection.show');
 
-// Disconnect WhatsApp
-Route::post('/whatsapp-connection/disconnect', [
-    WhatsAppConnectionController::class,
-    'disconnect'
-])->name('whatsapp-connection.disconnect');
+        Route::post('/whatsapp-connection/disconnect', [
+            WhatsAppConnectionController::class,
+            'disconnect',
+        ])->name('whatsapp-connection.disconnect');
+
+        // Social Media Connections
+        Route::get('/social-media', [
+            MessengerConnectionController::class,
+            'index',
+        ])->name('social-media.index');
+
+        Route::get('/social-media/facebook/redirect', [
+            MessengerConnectionController::class,
+            'redirectToFacebook',
+        ])->name('social-media.facebook.redirect');
+
+        Route::get('/social-media/facebook/callback', [
+            MessengerConnectionController::class,
+            'handleFacebookCallback',
+        ])->name('social-media.facebook.callback');
+
+        Route::post('/social-media/facebook/select-page', [
+            MessengerConnectionController::class,
+            'selectFacebookPage',
+        ])->name('social-media.facebook.select-page');
+
+        Route::post('/social-media/connect-instagram', [
+            MessengerConnectionController::class,
+            'connectInstagram',
+        ])->name('social-media.connect-instagram');
+
+        Route::post('/social-media/connect-whatsapp', [
+            MessengerConnectionController::class,
+            'connectWhatsApp',
+        ])->name('social-media.connect-whatsapp');
+
+        Route::post('/social-media/disconnect', [
+            MessengerConnectionController::class,
+            'disconnect',
+        ])->name('social-media.disconnect');
 
     });
-
 
 // ======================================================
 // PUBLIC CUSTOMER CHAT ROUTES
@@ -149,30 +178,26 @@ Route::post('/whatsapp-connection/disconnect', [
 // Customer Contact Form
 Route::get('/contact/{organizationId}', [
     CustomerConversationController::class,
-    'create'
+    'create',
 ])->name('public.contact.create');
-
 
 // Submit Customer Message
 Route::post('/contact/{organizationId}', [
     CustomerConversationController::class,
-    'store'
+    'store',
 ])->name('public.contact.store');
-
 
 // Customer Chat Page
 Route::get('/chat/{token}', [
     CustomerConversationController::class,
-    'show'
+    'show',
 ])->name('public.chat.show');
-
 
 // Customer Reply
 Route::post('/chat/{token}/reply', [
     CustomerConversationController::class,
-    'reply'
+    'reply',
 ])->name('public.chat.reply');
-
 
 // ======================================================
 // PROFILE ROUTES
@@ -182,36 +207,31 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [
         ProfileController::class,
-        'edit'
+        'edit',
     ])->name('profile.edit');
-
 
     Route::patch('/profile', [
         ProfileController::class,
-        'update'
+        'update',
     ])->name('profile.update');
-
 
     Route::delete('/profile', [
         ProfileController::class,
-        'destroy'
+        'destroy',
     ])->name('profile.destroy');
-
 
     // Profile Picture
     Route::post('/profile/photo', [
         ProfilePhotoController::class,
-        'update'
+        'update',
     ])->name('profile.photo.update');
-
 
     Route::delete('/profile/photo', [
         ProfilePhotoController::class,
-        'destroy'
+        'destroy',
     ])->name('profile.photo.destroy');
 
 });
-
 
 // ======================================================
 // ADMIN ROUTES
@@ -221,55 +241,47 @@ Route::prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-
         // Admin Login and Logout
         Route::get('/login', [
             AdminLoginController::class,
-            'showLoginForm'
+            'showLoginForm',
         ])->name('login');
-
 
         Route::post('/login', [
             AdminLoginController::class,
-            'login'
+            'login',
         ])->name('login.submit');
-
 
         Route::post('/logout', [
             AdminLoginController::class,
-            'logout'
+            'logout',
         ])->name('logout');
-
 
         // Appearance Settings - Super Admin Only
         Route::post('/appearance/reset', [
             AppearanceController::class,
-            'reset'
+            'reset',
         ])->middleware(['auth:superadmin', '2fa', 'superadmin'])
             ->name('appearance.reset');
 
-
         Route::get('/appearance', [
             AppearanceController::class,
-            'index'
+            'index',
         ])->middleware(['auth:superadmin', '2fa', 'superadmin'])
             ->name('appearance.index');
 
-
         Route::post('/appearance', [
             AppearanceController::class,
-            'update'
+            'update',
         ])->middleware(['auth:superadmin', '2fa', 'superadmin'])
             ->name('appearance.update');
-
 
         // Activity Logs - Super Admin Only
         Route::get('/activity-logs', [
             ActivityLogController::class,
-            'index'
+            'index',
         ])->middleware(['auth:superadmin', '2fa', 'superadmin'])
             ->name('activity-logs.index');
-
 
         // Notification Management
         Route::prefix('notifications')
@@ -279,53 +291,46 @@ Route::prefix('admin')
 
                 Route::get('/', [
                     NotificationController::class,
-                    'index'
+                    'index',
                 ])->name('index');
-
 
                 Route::post('/{id}/read', [
                     NotificationController::class,
-                    'markAsRead'
+                    'markAsRead',
                 ])->name('read');
-
 
                 Route::post('/read-all', [
                     NotificationController::class,
-                    'markAllAsRead'
+                    'markAllAsRead',
                 ])->name('readAll');
-
 
                 Route::delete('/{id}', [
                     NotificationController::class,
-                    'destroy'
+                    'destroy',
                 ])->name('destroy');
 
             });
 
-
         // Login Sessions - Super Admin Only
         Route::get('/sessions', [
             LoginSessionController::class,
-            'index'
+            'index',
         ])->middleware(['auth:superadmin', '2fa'])
             ->name('sessions.index');
-
 
         // Logout All Other Sessions
         Route::delete('/sessions/destroy-others', [
             LoginSessionController::class,
-            'destroyOthers'
+            'destroyOthers',
         ])->middleware(['auth:superadmin', '2fa'])
             ->name('sessions.destroyOthers');
-
 
         // Terminate Individual Session
         Route::delete('/sessions/{id}', [
             LoginSessionController::class,
-            'destroy'
+            'destroy',
         ])->middleware(['auth:superadmin', '2fa'])
             ->name('sessions.destroy');
-
 
         // ==================================================
         // TWO-FACTOR AUTHENTICATION
@@ -335,43 +340,37 @@ Route::prefix('admin')
 
             Route::get('/2fa/setup', [
                 TwoFactorController::class,
-                'setup'
+                'setup',
             ])->name('2fa.setup');
-
 
             Route::post('/2fa/enable', [
                 TwoFactorController::class,
-                'enable'
+                'enable',
             ])->name('2fa.enable');
-
 
             Route::get('/2fa/verify', [
                 TwoFactorController::class,
-                'showVerify'
+                'showVerify',
             ])->name('2fa.verify');
-
 
             Route::post('/2fa/verify', [
                 TwoFactorController::class,
-                'verify'
+                'verify',
             ])->name('2fa.verify.submit');
-
 
             Route::get('/2fa/settings', [
                 TwoFactorController::class,
-                'settings'
+                'settings',
             ])->middleware('superadmin')
                 ->name('2fa.settings');
 
-
             Route::post('/2fa/disable', [
                 TwoFactorController::class,
-                'disable'
+                'disable',
             ])->middleware(['2fa', 'superadmin'])
                 ->name('2fa.disable');
 
         });
-
 
         // ==================================================
         // SWITCH TO ORGANIZATION ACCOUNT
@@ -383,7 +382,7 @@ Route::prefix('admin')
 
             session()->forget([
                 'admin_2fa_verified',
-                'admin_2fa_pending'
+                'admin_2fa_pending',
             ]);
 
             return redirect()->route('login')
@@ -395,7 +394,6 @@ Route::prefix('admin')
         })->middleware(['auth:superadmin', 'superadmin'])
             ->name('switch-to-organization');
 
-
         // ==================================================
         // ADMIN DASHBOARD
         // ==================================================
@@ -405,7 +403,6 @@ Route::prefix('admin')
 
         })->middleware(['auth:superadmin', '2fa'])
             ->name('dashboard');
-
 
         // ==================================================
         // TRASH MANAGEMENT
@@ -417,7 +414,7 @@ Route::prefix('admin')
 
             $isSuperAdmin = $user->role === 'super_admin';
 
-            $role = \App\Models\Role::where(
+            $role = Role::where(
                 'name',
                 $user->role
             )->first();
@@ -436,7 +433,6 @@ Route::prefix('admin')
                 $isSuperAdmin ||
                 in_array('admins.delete', $permissions);
 
-
             abort_unless(
                 $canViewOrganizationTrash ||
                 $canViewRoleTrash ||
@@ -444,27 +440,23 @@ Route::prefix('admin')
                 403
             );
 
-
             $organizations = $canViewOrganizationTrash
-                ? \App\Models\Organization::onlyTrashed()
+                ? Organization::onlyTrashed()
                     ->latest('deleted_at')
                     ->get()
                 : collect();
-
 
             $roles = $canViewRoleTrash
-                ? \App\Models\Role::onlyTrashed()
+                ? Role::onlyTrashed()
                     ->latest('deleted_at')
                     ->get()
                 : collect();
-
 
             $admins = $canViewAdminTrash
-                ? \App\Models\Admin::onlyTrashed()
+                ? Admin::onlyTrashed()
                     ->latest('deleted_at')
                     ->get()
                 : collect();
-
 
             return view('admin.trash.index', compact(
                 'organizations',
@@ -478,7 +470,6 @@ Route::prefix('admin')
         })->middleware(['auth:superadmin', '2fa'])
             ->name('trash.index');
 
-
         // ==================================================
         // ORGANIZATION MANAGEMENT
         // ==================================================
@@ -490,68 +481,59 @@ Route::prefix('admin')
 
                 Route::get('/', [
                     OrganizationController::class,
-                    'index'
+                    'index',
                 ])->middleware('permission:organizations.view')
                     ->name('index');
 
-
                 Route::get('/create', [
                     OrganizationController::class,
-                    'create'
+                    'create',
                 ])->middleware('permission:organizations.create')
                     ->name('create');
 
-
                 Route::post('/', [
                     OrganizationController::class,
-                    'store'
+                    'store',
                 ])->middleware('permission:organizations.create')
                     ->name('store');
 
-
                 Route::get('/trash', [
                     OrganizationController::class,
-                    'trash'
+                    'trash',
                 ])->middleware('permission:organizations.delete')
                     ->name('trash');
 
-
                 Route::post('/{id}/restore', [
                     OrganizationController::class,
-                    'restore'
+                    'restore',
                 ])->middleware('permission:organizations.delete')
                     ->name('restore');
 
-
                 Route::get('/{organization}/edit', [
                     OrganizationController::class,
-                    'edit'
+                    'edit',
                 ])->middleware('permission:organizations.edit')
                     ->name('edit');
 
-
                 Route::put('/{organization}', [
                     OrganizationController::class,
-                    'update'
+                    'update',
                 ])->middleware('permission:organizations.edit')
                     ->name('update');
 
-
                 Route::delete('/{organization}', [
                     OrganizationController::class,
-                    'destroy'
+                    'destroy',
                 ])->middleware('permission:organizations.delete')
                     ->name('destroy');
 
-
                 Route::get('/{organization}', [
                     OrganizationController::class,
-                    'show'
+                    'show',
                 ])->middleware('permission:organizations.view')
                     ->name('show');
 
             });
-
 
         // ==================================================
         // ROLE MANAGEMENT
@@ -564,61 +546,53 @@ Route::prefix('admin')
 
                 Route::get('/', [
                     RoleController::class,
-                    'index'
+                    'index',
                 ])->middleware('permission:roles.view')
                     ->name('index');
 
-
                 Route::get('/create', [
                     RoleController::class,
-                    'create'
+                    'create',
                 ])->middleware('permission:roles.create')
                     ->name('create');
 
-
                 Route::post('/', [
                     RoleController::class,
-                    'store'
+                    'store',
                 ])->middleware('permission:roles.create')
                     ->name('store');
 
-
                 Route::get('/trash', [
                     RoleController::class,
-                    'trash'
+                    'trash',
                 ])->middleware('permission:roles.delete')
                     ->name('trash');
 
-
                 Route::post('/{id}/restore', [
                     RoleController::class,
-                    'restore'
+                    'restore',
                 ])->middleware('permission:roles.delete')
                     ->name('restore');
 
-
                 Route::get('/{role}/edit', [
                     RoleController::class,
-                    'edit'
+                    'edit',
                 ])->middleware('permission:roles.edit')
                     ->name('edit');
 
-
                 Route::put('/{role}', [
                     RoleController::class,
-                    'update'
+                    'update',
                 ])->middleware('permission:roles.edit')
                     ->name('update');
 
-
                 Route::delete('/{role}', [
                     RoleController::class,
-                    'destroy'
+                    'destroy',
                 ])->middleware('permission:roles.delete')
                     ->name('destroy');
 
             });
-
 
         // ==================================================
         // ADMIN MANAGEMENT
@@ -631,63 +605,55 @@ Route::prefix('admin')
 
                 Route::get('/', [
                     AdminController::class,
-                    'index'
+                    'index',
                 ])->middleware('permission:admins.view')
                     ->name('index');
 
-
                 Route::get('/create', [
                     AdminController::class,
-                    'create'
+                    'create',
                 ])->middleware('permission:admins.create')
                     ->name('create');
 
-
                 Route::post('/', [
                     AdminController::class,
-                    'store'
+                    'store',
                 ])->middleware('permission:admins.create')
                     ->name('store');
 
-
                 Route::get('/trash', [
                     AdminController::class,
-                    'trash'
+                    'trash',
                 ])->middleware('permission:admins.delete')
                     ->name('trash');
 
-
                 Route::post('/{id}/restore', [
                     AdminController::class,
-                    'restore'
+                    'restore',
                 ])->middleware('permission:admins.delete')
                     ->name('restore');
 
-
                 Route::get('/{admin}/edit', [
                     AdminController::class,
-                    'edit'
+                    'edit',
                 ])->middleware('permission:admins.edit')
                     ->name('edit');
 
-
                 Route::put('/{admin}', [
                     AdminController::class,
-                    'update'
+                    'update',
                 ])->middleware('permission:admins.edit')
                     ->name('update');
 
-
                 Route::delete('/{admin}', [
                     AdminController::class,
-                    'destroy'
+                    'destroy',
                 ])->middleware('permission:admins.delete')
                     ->name('destroy');
 
             });
 
     });
-
 
 // ======================================================
 // MULTIPLE ACCOUNT SWITCHER
@@ -697,19 +663,17 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/accounts/add', [
         AccountSwitcherController::class,
-        'addAccount'
+        'addAccount',
     ])->name('accounts.add');
-
 
     Route::post('/accounts/switch/{id}', [
         AccountSwitcherController::class,
-        'switchAccount'
+        'switchAccount',
     ])->name('accounts.switch');
-
 
     Route::delete('/accounts/remove/{id}', [
         AccountSwitcherController::class,
-        'removeAccount'
+        'removeAccount',
     ])->name('accounts.remove');
 
 });
@@ -723,7 +687,6 @@ Route::get('/privacy-policy', function () {
 
 Route::get('/webhooks/messenger', [MessengerWebhookController::class, 'verify']);
 Route::post('/webhooks/messenger', [MessengerWebhookController::class, 'receive']);
-
 
 // Authentication Routes
 require __DIR__.'/auth.php';

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WhatsAppConnection extends Model
 {
+    protected $table = 'whatsapp_connections';
+
     protected $fillable = [
         'organization_id',
         'business_account_id',

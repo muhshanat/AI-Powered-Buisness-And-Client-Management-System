@@ -42,17 +42,16 @@ class MessengerWebhookController extends Controller
             foreach ($entry['messaging'] ?? [] as $event) {
 
                 // Ignore messages sent by the Page itself.
-                if (!empty($event['message']['is_echo'])) {
+                if (! empty($event['message']['is_echo'])) {
                     continue;
                 }
 
                 $pageId = $event['recipient']['id'] ?? null;
                 $senderId = $event['sender']['id'] ?? null;
                 $messageText = $event['message']['text'] ?? null;
-                
 
                 // Process incoming text messages only.
-                if (!$pageId || !$senderId || !$messageText) {
+                if (! $pageId || ! $senderId || ! $messageText) {
                     continue;
                 }
 
@@ -61,7 +60,7 @@ class MessengerWebhookController extends Controller
                     ->where('is_connected', true)
                     ->first();
 
-                if (!$connection) {
+                if (! $connection) {
                     Log::warning('Messenger Page connection not found', [
                         'page_id' => $pageId,
                     ]);
@@ -78,7 +77,7 @@ class MessengerWebhookController extends Controller
                         "https://graph.facebook.com/v27.0/{$senderId}",
                         [
                             'fields' => 'first_name,last_name',
-                            'access_token' => env('MESSENGER_PAGE_ACCESS_TOKEN')
+                            'access_token' => $connection->access_token,
                         ]
                     );
 
@@ -86,7 +85,7 @@ class MessengerWebhookController extends Controller
                         $profile = $profileResponse->json();
 
                         $fullName = trim(
-                            ($profile['first_name'] ?? '') . ' ' .
+                            ($profile['first_name'] ?? '').' '.
                             ($profile['last_name'] ?? '')
                         );
 
@@ -139,7 +138,7 @@ class MessengerWebhookController extends Controller
                     }
 
                     // Create a new conversation if necessary.
-                    if (!$conversation) {
+                    if (! $conversation) {
                         $conversation = Conversation::create([
                             'organization_id' => $connection->organization_id,
                             'public_token' => Str::random(64),

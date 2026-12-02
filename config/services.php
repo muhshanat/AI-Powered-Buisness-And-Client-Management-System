@@ -40,8 +40,15 @@ return [
     ],
 
     'messenger' => [
-    'verify_token' => env('MESSENGER_VERIFY_TOKEN'),
-    'page_access_token' => env('MESSENGER_PAGE_ACCESS_TOKEN'),
-],
+        'verify_token' => env('MESSENGER_VERIFY_TOKEN'),
+        'page_access_token' => env('MESSENGER_PAGE_ACCESS_TOKEN'),
+    ],
+
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect' => env('FACEBOOK_REDIRECT_URI', env('APP_URL').'/organization/social-media/facebook/callback'),
+        'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v27.0'),
+    ],
 
 ];

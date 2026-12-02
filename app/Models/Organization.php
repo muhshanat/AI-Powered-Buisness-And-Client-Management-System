@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use App\Models\WebsiteConnection;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Organization extends Model
 {
@@ -43,42 +42,46 @@ class Organization extends Model
     }
 
     public function websiteConnection()
-{
-    return $this->hasOne(WebsiteConnection::class);
-}
+    {
+        return $this->hasOne(WebsiteConnection::class);
+    }
 
-public function whatsappConnection()
-{
-    return $this->hasOne(WhatsAppConnection::class);
-}
+    public function whatsappConnection()
+    {
+        return $this->hasOne(WhatsAppConnection::class);
+    }
 
-public function messengerConnection()
-{
-    return $this->hasOne(MessengerConnection::class);
-}
+    public function messengerConnection()
+    {
+        return $this->hasOne(MessengerConnection::class);
+    }
+
+    public function instagramConnection()
+    {
+        return $this->hasOne(InstagramConnection::class);
+    }
 
     // Organization services
-public function services()
-{
-    return $this->hasMany(Service::class);
-}
+    public function services()
+    {
+        return $this->hasMany(Service::class);
+    }
 
-// Organization orders
-public function orders()
-{
-    return $this->hasMany(Order::class);
-}
+    // Organization orders
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 
-// Organization appointments
-public function appointments()
-{
-    return $this->hasMany(Appointment::class);
-}
+    // Organization appointments
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
 
-// Organization conversations
-public function conversations()
-{
-    return $this->hasMany(Conversation::class);
-}
-
+    // Organization conversations
+    public function conversations()
+    {
+        return $this->hasMany(Conversation::class);
+    }
 }

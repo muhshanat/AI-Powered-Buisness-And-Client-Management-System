@@ -24,10 +24,26 @@
         </div>
     @endif
 
-    <div class="conversation-summary">
+    @php
+        $messenger = $organization->messengerConnection;
+        $messengerConnected = $messenger && $messenger->is_connected;
+    @endphp
+
+    <div class="conversation-summary" style="margin-bottom:18px;">
         <div class="conversation-summary-card">
             <span>Total Conversations</span>
             <strong>{{ $conversations->total() }}</strong>
+        </div>
+        <div class="conversation-summary-card">
+            <span>Facebook Messenger</span>
+            <strong>{{ $messengerConnected ? 'Connected' : 'Not connected' }}</strong>
+            <small style="display:block;margin-top:8px;">
+                @if($messengerConnected)
+                    {{ $messenger->page_name ?: 'Facebook Page' }}
+                @else
+                    <a href="{{ route('organization.social-media.index') }}">Connect social media page →</a>
+                @endif
+            </small>
         </div>
     </div>
 
