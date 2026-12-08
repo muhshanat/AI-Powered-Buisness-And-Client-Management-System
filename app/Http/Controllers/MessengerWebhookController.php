@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Services\AI\AIAssistantService;
 
 class MessengerWebhookController extends Controller
 {
@@ -28,8 +29,10 @@ class MessengerWebhookController extends Controller
         return response('Verification failed', 403);
     }
 
-    public function receive(Request $request)
-    {
+    public function receive(
+        Request $request,
+        AIAssistantService $aiAssistant
+    ) {
         $payload = $request->all();
 
         Log::info('Messenger Webhook Received', $payload);
@@ -42,7 +45,7 @@ class MessengerWebhookController extends Controller
             foreach ($entry['messaging'] ?? [] as $event) {
 
                 // Ignore messages sent by the Page itself.
-                if (! empty($event['message']['is_echo'])) {
+                if (!empty($event['message']['is_echo'])) {
                     continue;
                 }
 
@@ -51,7 +54,7 @@ class MessengerWebhookController extends Controller
                 $messageText = $event['message']['text'] ?? null;
 
                 // Process incoming text messages only.
-                if (! $pageId || ! $senderId || ! $messageText) {
+                if (!$pageId || !$senderId || !$messageText) {
                     continue;
                 }
 
@@ -60,7 +63,7 @@ class MessengerWebhookController extends Controller
                     ->where('is_connected', true)
                     ->first();
 
-                if (! $connection) {
+                if (!$connection) {
                     Log::warning('Messenger Page connection not found', [
                         'page_id' => $pageId,
                     ]);
@@ -85,7 +88,7 @@ class MessengerWebhookController extends Controller
                         $profile = $profileResponse->json();
 
                         $fullName = trim(
-                            ($profile['first_name'] ?? '').' '.
+                            ($profile['first_name'] ?? '') . ' ' .
                             ($profile['last_name'] ?? '')
                         );
 
@@ -109,7 +112,7 @@ class MessengerWebhookController extends Controller
                 }
 
                 // Save the conversation and incoming message.
-                DB::transaction(function () use (
+                $conversation = DB::transaction(function () use (
                     $connection,
                     $senderId,
                     $messageText,
@@ -138,7 +141,7 @@ class MessengerWebhookController extends Controller
                     }
 
                     // Create a new conversation if necessary.
-                    if (! $conversation) {
+                    if (!$conversation) {
                         $conversation = Conversation::create([
                             'organization_id' => $connection->organization_id,
                             'public_token' => Str::random(64),
@@ -169,7 +172,29 @@ class MessengerWebhookController extends Controller
                     $conversation->update([
                         'last_message_at' => $messageTime,
                     ]);
+
+                    return $conversation;
                 });
+
+                // Generate an AI reply only for open conversations.
+                if ($conversation->status === 'open') {
+                    try {
+                        $aiReply = $aiAssistant->chat(
+                            $conversation->organization_id,
+                            $messageText
+                        );
+
+                        Log::info('AI Messenger reply generated', [
+                            'conversation_id' => $conversation->id,
+                        ]);
+
+                    } catch (\Throwable $e) {
+                        Log::error('AI Messenger reply failed', [
+                            'conversation_id' => $conversation->id,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
+                }
             }
         }
 

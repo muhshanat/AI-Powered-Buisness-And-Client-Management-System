@@ -168,7 +168,7 @@ public function store(Request $request, Conversation $conversation)
         $validated = $request->validate([
             'status' => [
                 'required',
-                Rule::in(['open', 'closed'])
+                Rule::in(['open', 'pending', 'closed'])
             ],
         ]);
 

@@ -235,36 +235,36 @@
 
     </div>
 
-    <div class="reply-section">
+   <div class="reply-section">
 
-        @if($conversation->status === 'open')
+    @if($conversation->status !== 'closed')
 
-            <form action="{{ route('public.chat.reply', $conversation->public_token) }}"
-                  method="POST">
+        <form action="{{ route('public.chat.reply', $conversation->public_token) }}"
+              method="POST">
 
-                @csrf
+            @csrf
 
-                <textarea name="message"
-                          placeholder="Write your message..."
-                          required>{{ old('message') }}</textarea>
+            <textarea name="message"
+                      placeholder="Write your message..."
+                      required>{{ old('message') }}</textarea>
 
-                @error('message')
-                    <div class="error">{{ $message }}</div>
-                @enderror
+            @error('message')
+                <div class="error">{{ $message }}</div>
+            @enderror
 
-                <button type="submit">Send Message</button>
+            <button type="submit">Send Message</button>
 
-            </form>
+        </form>
 
-        @else
+    @else
 
-            <div class="closed-message">
-                This conversation has been closed by the organization.
-            </div>
+        <div class="closed-message">
+            This conversation has been closed by the organization.
+        </div>
 
-        @endif
+    @endif
 
-    </div>
+</div>
 
 </div>
 

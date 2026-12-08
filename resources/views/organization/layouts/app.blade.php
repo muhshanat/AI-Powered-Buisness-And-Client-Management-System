@@ -319,7 +319,12 @@
                 <span>Social Media</span>
             </a>
 
-            <a href="#"><span>✧</span><span>AI Assistant</span></a>
+<a href="{{ route('organization.ai-assistant.index') }}"
+   class="{{ request()->routeIs('organization.ai-assistant.*') ? 'active' : '' }}">
+    <span>✧</span>
+    <span>AI Assistant</span>
+</a>
+
 
             <div class="org-nav-label">SETTINGS</div>
 

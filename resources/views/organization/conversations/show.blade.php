@@ -90,7 +90,7 @@
 
         </div>
 
-        @if($conversation->status === 'open')
+        @if(in_array($conversation->status, ['open', 'pending']))
 
             <form action="{{ route('organization.conversations.store', $conversation->id) }}"
                   method="POST"
@@ -152,6 +152,10 @@
                     <option value="open" {{ $conversation->status === 'open' ? 'selected' : '' }}>
                         Open
                     </option>
+
+                    <option value="pending" {{ $conversation->status === 'pending' ? 'selected' : '' }}>
+                    Pending - Waiting for Human Support
+                   </option>
 
                     <option value="closed" {{ $conversation->status === 'closed' ? 'selected' : '' }}>
                         Closed

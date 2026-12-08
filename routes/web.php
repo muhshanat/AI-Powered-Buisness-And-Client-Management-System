@@ -30,6 +30,7 @@ use App\Models\Organization;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Organization\AIAssistantController;
 
 // Home
 Route::get('/', function () {
@@ -169,6 +170,11 @@ Route::middleware(['auth:organization', 'organization'])
             'disconnect',
         ])->name('social-media.disconnect');
 
+        // AI Assistant
+Route::get('/ai-assistant', [
+    AIAssistantController::class,
+    'index',
+])->name('ai-assistant.index');
     });
 
 // ======================================================
