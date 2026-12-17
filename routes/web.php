@@ -170,11 +170,18 @@ Route::middleware(['auth:organization', 'organization'])
             'disconnect',
         ])->name('social-media.disconnect');
 
-        // AI Assistant
+       // AI Assistant
 Route::get('/ai-assistant', [
     AIAssistantController::class,
     'index',
 ])->name('ai-assistant.index');
+
+// Save AI Provider Settings
+Route::post('/ai-assistant/provider', [
+    AIAssistantController::class,
+    'saveProvider',
+])->name('ai-assistant.provider.save');
+
     });
 
 // ======================================================

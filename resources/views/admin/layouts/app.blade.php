@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,59 +8,62 @@
 
     <title>@yield('title', 'Admin Panel')</title>
 
-   <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 
-@stack('styles')
+    @stack('styles')
 
-@php
-    $theme = \App\Models\Setting::pluck('value', 'key')->toArray();
-@endphp
+    @php
+        $theme = \App\Models\Setting::pluck('value', 'key')->toArray();
+    @endphp
 
-<style>
-    :root {
-        --app-primary: {{ $theme['primary_color'] ?? '#1769B2' }};
-        --app-secondary: {{ $theme['secondary_color'] ?? '#647F9B' }};
-        --app-background: {{ $theme['page_background'] ?? '#E5EDF6' }};
-        --app-nav-background: {{ $theme['nav_background'] ?? '#FFFFFF' }};
-        --app-nav-text: {{ $theme['nav_text_color'] ?? '#173B5E' }};
-        --app-button: {{ $theme['button_color'] ?? '#1769B2' }};
-        --app-heading: {{ $theme['heading_color'] ?? '#173B5E' }};
-        --app-body-text: {{ $theme['body_text_color'] ?? '#52677F' }};
-        --app-logo-text: {{ $theme['logo_text_color'] ?? '#173B5E' }};
-    }
-</style>
+    <style>
+        :root {
+            --app-primary: {{ $theme['primary_color'] ?? '#1769B2' }};
+            --app-secondary: {{ $theme['secondary_color'] ?? '#647F9B' }};
+            --app-background: {{ $theme['page_background'] ?? '#E5EDF6' }};
+            --app-nav-background: {{ $theme['nav_background'] ?? '#FFFFFF' }};
+            --app-nav-text: {{ $theme['nav_text_color'] ?? '#173B5E' }};
+            --app-button: {{ $theme['button_color'] ?? '#1769B2' }};
+            --app-heading: {{ $theme['heading_color'] ?? '#173B5E' }};
+            --app-body-text: {{ $theme['body_text_color'] ?? '#52677F' }};
+            --app-logo-text: {{ $theme['logo_text_color'] ?? '#173B5E' }};
+        }
+    </style>
 
-@if(request()->routeIs('profile.edit'))
-    <link rel="stylesheet" href="{{ asset('css/admin-profile.css') }}?v=1">
-@endif
-    
+    @if(request()->routeIs('profile.edit'))
+        <link rel="stylesheet" href="{{ asset('css/admin-profile.css') }}?v=1">
+    @endif
 
+    {{-- Apply saved theme before page rendering --}}
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('tanovaflow-admin-theme');
+            const theme = savedTheme === 'light' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
 </head>
 
 <script>
 document.addEventListener('click', function (event) {
-
     const dropdowns = document.querySelectorAll(
         '.nav-dropdown, .profile-dropdown, .notification-dropdown, .add-account-dropdown'
     );
 
     dropdowns.forEach(function (dropdown) {
-
         if (!dropdown.contains(event.target)) {
             dropdown.removeAttribute('open');
         }
-
     });
-
 });
 </script>
-
 
 <body>
 
 @php
-
     $applicationName = \App\Models\Setting::where('key', 'application_name')->value('value') ?? 'Admin Panel';
+
     $user = auth()->user();
     $isSuperAdmin = $user && $user->role === 'super_admin';
 
@@ -78,11 +82,11 @@ document.addEventListener('click', function (event) {
     $canViewAdminTrash = $isSuperAdmin || in_array('admins.delete', $permissions);
 
     $trashActive = request()->routeIs(
-    'admin.trash.*',
-    'admin.organizations.trash',
-    'admin.roles.trash',
-    'admin.admins.trash'
-                         );
+        'admin.trash.*',
+        'admin.organizations.trash',
+        'admin.roles.trash',
+        'admin.admins.trash'
+    );
 @endphp
 
 {{-- SVG ICON LIBRARY --}}
@@ -150,124 +154,125 @@ document.addEventListener('click', function (event) {
 
 <div class="admin-shell">
 
-        {{-- HORIZONTAL NAVIGATION --}}
-       <nav class="main-navigation">
-    <div class="navigation-scroll">
+    {{-- HORIZONTAL NAVIGATION --}}
+    <nav class="main-navigation">
+        <div class="navigation-scroll">
 
-    <a href="{{ route('admin.dashboard') }}" class="brand top-nav-brand">
-   <span class="brand-icon">
-    @if(!empty($theme['logo_path']))
-        <img src="{{ asset('storage/' . $theme['logo_path']) }}"
-             alt="Application Logo"
-             class="admin-brand-image">
-    @else
-        <svg><use href="#icon-shield"></use></svg>
-    @endif
-</span>
-
-    <span class="brand-name">{{ $applicationName }}</span>
-</a>
-
-        {{-- Dashboard --}}
-        <a href="{{ route('admin.dashboard') }}"
-           class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-            <svg><use href="#icon-dashboard"></use></svg>
-            <span>Dashboard</span>
-        </a>
-
-        {{-- Organizations --}}
-        @if ($canViewOrganizations)
-            <a href="{{ route('admin.organizations.index') }}"
-               class="nav-link {{ request()->routeIs('admin.organizations.*') && !request()->routeIs('admin.organizations.trash') ? 'active' : '' }}">
-                <svg><use href="#icon-users"></use></svg>
-                <span>Organizations</span>
-            </a>
-        @endif
-
-        {{-- Master Setup --}}
-        @if ($canViewAdmins || $canViewRoles)
-            <details name="main-navigation-dropdown" class="nav-dropdown">
-                <summary class="nav-link {{ request()->routeIs('admin.admins.*', 'admin.roles.*') ? 'active' : '' }}">
-    <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="1.8"
-         stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3L3 8l9 5 9-5-9-5z"/>
-        <path d="M3 12l9 5 9-5"/>
-        <path d="M3 16l9 5 9-5"/>
-    </svg>
-    <span>Master Setup</span>
-   <span class="dropdown-arrow"></span>
-</summary>
-
-                <div class="nav-dropdown-menu">
-                    @if ($canViewAdmins)
-                        <a href="{{ route('admin.admins.index') }}"
-                           class="dropdown-link {{ request()->routeIs('admin.admins.*') ? 'active' : '' }}">
-                            Admins
-                        </a>
+            <a href="{{ route('admin.dashboard') }}" class="brand top-nav-brand">
+                <span class="brand-icon">
+                    @if(!empty($theme['logo_path']))
+                        <img src="{{ asset('storage/' . $theme['logo_path']) }}"
+                             alt="Application Logo"
+                             class="admin-brand-image">
+                    @else
+                        <svg><use href="#icon-shield"></use></svg>
                     @endif
+                </span>
 
-                    @if ($canViewRoles)
-                        <a href="{{ route('admin.roles.index') }}"
-                           class="dropdown-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}">
-                            Roles & Permissions
+                <span class="brand-name">{{ $applicationName }}</span>
+            </a>
+
+            {{-- Dashboard --}}
+            <a href="{{ route('admin.dashboard') }}"
+               class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <svg><use href="#icon-dashboard"></use></svg>
+                <span>Dashboard</span>
+            </a>
+
+            {{-- Organizations --}}
+            @if ($canViewOrganizations)
+                <a href="{{ route('admin.organizations.index') }}"
+                   class="nav-link {{ request()->routeIs('admin.organizations.*') && !request()->routeIs('admin.organizations.trash') ? 'active' : '' }}">
+                    <svg><use href="#icon-users"></use></svg>
+                    <span>Organizations</span>
+                </a>
+            @endif
+
+            {{-- Master Setup --}}
+            @if ($canViewAdmins || $canViewRoles)
+                <details name="main-navigation-dropdown" class="nav-dropdown">
+
+                    <summary class="nav-link {{ request()->routeIs('admin.admins.*', 'admin.roles.*') ? 'active' : '' }}">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3L3 8l9 5 9-5-9-5z"/>
+                            <path d="M3 12l9 5 9-5"/>
+                            <path d="M3 16l9 5 9-5"/>
+                        </svg>
+
+                        <span>Master Setup</span>
+                        <span class="dropdown-arrow"></span>
+                    </summary>
+
+                    <div class="nav-dropdown-menu">
+                        @if ($canViewAdmins)
+                            <a href="{{ route('admin.admins.index') }}"
+                               class="dropdown-link {{ request()->routeIs('admin.admins.*') ? 'active' : '' }}">
+                                Admins
+                            </a>
+                        @endif
+
+                        @if ($canViewRoles)
+                            <a href="{{ route('admin.roles.index') }}"
+                               class="dropdown-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}">
+                                Roles & Permissions
+                            </a>
+                        @endif
+                    </div>
+                </details>
+            @endif
+
+            {{-- Settings --}}
+            @if ($isSuperAdmin)
+                <details name="main-navigation-dropdown" class="nav-dropdown">
+
+                    <summary class="nav-link {{ request()->routeIs('admin.activity-logs.*', 'admin.sessions.*', 'admin.notifications.*') ? 'active' : '' }}">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 7h10"/>
+                            <path d="M18 7h2"/>
+                            <path d="M4 17h2"/>
+                            <path d="M10 17h10"/>
+                            <circle cx="16" cy="7" r="2"/>
+                            <circle cx="8" cy="17" r="2"/>
+                        </svg>
+
+                        <span>Settings</span>
+                        <span class="dropdown-arrow"></span>
+                    </summary>
+
+                    <div class="nav-dropdown-menu">
+
+                        <a href="{{ route('admin.activity-logs.index') }}"
+                           class="dropdown-link {{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}">
+                            Activity Logs
                         </a>
-                    @endif
-                </div>
-            </details>
-        @endif
 
-       {{-- Settings --}}
-@if ($isSuperAdmin)
-    <details name="main-navigation-dropdown" class="nav-dropdown">
-        <summary class="nav-link {{ request()->routeIs('admin.activity-logs.*', 'admin.sessions.*', 'admin.notifications.*') ? 'active' : '' }}">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 7h10"/>
-                <path d="M18 7h2"/>
-                <path d="M4 17h2"/>
-                <path d="M10 17h10"/>
-                <circle cx="16" cy="7" r="2"/>
-                <circle cx="8" cy="17" r="2"/>
-            </svg>
-            <span>Settings</span>
-            <span class="dropdown-arrow"></span>
-        </summary>
+                        <a href="{{ route('admin.sessions.index') }}"
+                           class="dropdown-link {{ request()->routeIs('admin.sessions.*') ? 'active' : '' }}">
+                            Sessions
+                        </a>
 
-        <div class="nav-dropdown-menu">
-            <a href="{{ route('admin.activity-logs.index') }}"
-               class="dropdown-link {{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}">
-                Activity Logs
-            </a>
+                        <a href="{{ route('admin.appearance.index') }}"
+                           class="dropdown-link {{ request()->routeIs('admin.appearance.*') ? 'active' : '' }}">
+                            Appearance
+                        </a>
 
-            <a href="{{ route('admin.sessions.index') }}"
-               class="dropdown-link {{ request()->routeIs('admin.sessions.*') ? 'active' : '' }}">
-                Sessions
-            </a>
+                        @if ($canViewOrganizationTrash || $canViewRoleTrash || $canViewAdminTrash)
+                            <a href="{{ route('admin.trash.index') }}"
+                               class="dropdown-link {{ request()->routeIs('admin.trash.*') ? 'active' : '' }}">
+                                Trash
+                            </a>
+                        @endif
 
-            <a href="{{ route('admin.appearance.index') }}"
-   class="dropdown-link {{ request()->routeIs('admin.appearance.*') ? 'active' : '' }}">
-    Appearance
-</a>
+                    </div>
+                </details>
+            @endif
 
-           @if ($canViewOrganizationTrash || $canViewRoleTrash || $canViewAdminTrash)
-    <a href="{{ route('admin.trash.index') }}"
-       class="dropdown-link {{ request()->routeIs('admin.trash.*') ? 'active' : '' }}">
-        
-        Trash
-    </a>
-@endif
         </div>
-    </details>
-@endif
-
-
-
-
-
-    </div>
-</nav>
+    </nav>
 
     {{-- TOP HEADER --}}
     <header class="admin-header">
@@ -284,92 +289,121 @@ document.addEventListener('click', function (event) {
 
             <div class="header-actions">
 
+                {{-- DARK / LIGHT MODE TOGGLE --}}
+                <button type="button"
+                        id="adminThemeToggle"
+                        class="header-icon theme-toggle"
+                        aria-label="Switch to light mode"
+                        title="Switch theme">
 
-               <details name="admin-dropdown" class="notification-dropdown">
-    <summary class="header-icon notification-button"
-        title="Notifications"
-        aria-label="Notifications">
+                    <svg id="themeToggleIcon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+                    </svg>
+                </button>
 
-        <svg><use href="#icon-bell"></use></svg>
+                {{-- NOTIFICATIONS --}}
+                <details name="admin-dropdown" class="notification-dropdown">
 
-        @if($user && $user->unreadNotifications()->exists())
-            <span class="notification-dot"></span>
-        @endif
-    </summary>
+                    <summary class="header-icon notification-button"
+                             title="Notifications"
+                             aria-label="Notifications">
 
-    <div class="notification-menu">
-        <div class="notification-menu-header">
-            <strong style="display:flex; align-items:center; gap:9px;">
-    <svg width="20" height="20"
-         viewBox="0 0 24 24"
-         fill="none"
-         stroke="#2878D0"
-         stroke-width="2"
-         stroke-linecap="round"
-         stroke-linejoin="round">
-        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-        <path d="M10 21h4"/>
-    </svg>
-    Notifications
-</strong>
+                        <svg><use href="#icon-bell"></use></svg>
 
+                        @if($user && $user->unreadNotifications()->exists())
+                            <span class="notification-dot"></span>
+                        @endif
+                    </summary>
 
-            <span>{{ $user->unreadNotifications()->count() }} unread</span>
-        </div>
+                    <div class="notification-menu">
 
-        @forelse($user->notifications()->latest()->take(5)->get() as $notification)
-            <a href="{{ route('admin.notifications.index') }}"
-               class="notification-item {{ $notification->read_at ? '' : 'unread' }}">
+                        <div class="notification-menu-header">
 
-               <strong style="display:flex; align-items:center; gap:8px;">
-    <svg width="17" height="17"
-         viewBox="0 0 24 24"
-         fill="none"
-         stroke="#2878D0"
-         stroke-width="2"
-         stroke-linecap="round"
-         stroke-linejoin="round">
-        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-        <path d="M10 21h4"/>
-    </svg>
-    {{ $notification->data['title'] ?? 'System Notification' }}
-</strong>
+                            <strong style="display:flex; align-items:center; gap:9px;">
+                                <svg width="20" height="20"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="#2878D0"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                                    <path d="M10 21h4"/>
+                                </svg>
 
-                <p>
-                    {{ $notification->data['message'] ?? 'New notification' }}
-                </p>
+                                Notifications
+                            </strong>
 
-                <small>{{ $notification->created_at->diffForHumans() }}</small>
-            </a>
-        @empty
-            <p class="notification-empty">No notifications yet.</p>
-        @endforelse
+                            <span>{{ $user->unreadNotifications()->count() }} unread</span>
+                        </div>
 
-        <a href="{{ route('admin.notifications.index') }}"
-           class="notification-view-all">
-            View All Notifications
-        </a>
-    </div>
-</details>
+                        @forelse($user->notifications()->latest()->take(5)->get() as $notification)
 
+                            <a href="{{ route('admin.notifications.index') }}"
+                               class="notification-item {{ $notification->read_at ? '' : 'unread' }}">
+
+                                <strong style="display:flex; align-items:center; gap:8px;">
+                                    <svg width="17" height="17"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="#2878D0"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+                                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                                        <path d="M10 21h4"/>
+                                    </svg>
+
+                                    {{ $notification->data['title'] ?? 'System Notification' }}
+                                </strong>
+
+                                <p>
+                                    {{ $notification->data['message'] ?? 'New notification' }}
+                                </p>
+
+                                <small>{{ $notification->created_at->diffForHumans() }}</small>
+
+                            </a>
+
+                        @empty
+                            <p class="notification-empty">No notifications yet.</p>
+                        @endforelse
+
+                        <a href="{{ route('admin.notifications.index') }}"
+                           class="notification-view-all">
+                            View All Notifications
+                        </a>
+
+                    </div>
+                </details>
+
+                {{-- PROFILE DROPDOWN --}}
                 <details class="profile-dropdown">
 
                     <summary class="profile-trigger">
 
                         <span class="profile-avatar">
-    @if($user && $user->profile_photo_path)
-        <img
-            src="{{ asset('storage/' . $user->profile_photo_path) }}"
-            alt="{{ $user->name }}"
-            class="profile-avatar-image"
-        >
-    @else
-        {{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}
-    @endif
-</span>
+                            @if($user && $user->profile_photo_path)
+                                <img
+                                    src="{{ asset('storage/' . $user->profile_photo_path) }}"
+                                    alt="{{ $user->name }}"
+                                    class="profile-avatar-image"
+                                >
+                            @else
+                                {{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}
+                            @endif
+                        </span>
 
                         <span class="profile-text">
                             <strong>{{ $user->name ?? 'Admin' }}</strong>
+
                             <small>
                                 {{ $isSuperAdmin ? 'Super Admin' : ($user->role ?? 'Admin') }}
                             </small>
@@ -381,8 +415,6 @@ document.addEventListener('click', function (event) {
 
                     </summary>
 
-                    
-
                     <div class="profile-menu">
 
                         <div class="profile-menu-info">
@@ -392,150 +424,144 @@ document.addEventListener('click', function (event) {
 
                         <div class="profile-menu-divider"></div>
 
+                        {{-- PROFILE --}}
+                        <a href="{{ route('profile.edit') }}" class="profile-menu-link">
+                            <svg class="profile-menu-icon">
+                                <use href="#icon-user"></use>
+                            </svg>
+                            <span>Profile</span>
+                        </a>
 
-                        {{-- Profile --}}
-<a href="{{ route('profile.edit') }}" class="profile-menu-link">
-    <svg class="profile-menu-icon">
-        <use href="#icon-user"></use>
-    </svg>
-    <span>Profile</span>
-</a>
+                        {{-- 2FA SETTINGS --}}
+                        @if ($isSuperAdmin)
+                            <a href="{{ route('admin.2fa.settings') }}" class="profile-menu-link">
+                                <svg class="profile-menu-icon">
+                                    <use href="#icon-lock"></use>
+                                </svg>
+                                <span>2FA Settings</span>
+                            </a>
+                        @endif
 
-{{-- 2FA Settings --}}
-@if ($isSuperAdmin)
-    <a href="{{ route('admin.2fa.settings') }}" class="profile-menu-link">
-        <svg class="profile-menu-icon">
-            <use href="#icon-lock"></use>
-        </svg>
-        <span>2FA Settings</span>
-    </a>
-@endif
+                        <div class="profile-menu-divider"></div>
 
-<div class="profile-menu-divider"></div>
+                        {{-- MULTIPLE ACCOUNT SWITCHER --}}
+                        <div class="account-switcher-section">
 
+                            <strong class="account-switcher-title">Switch Accounts</strong>
 
-                {{-- Multiple Account Switcher --}}
-<div class="account-switcher-section">
+                            @php
+                                $savedAccounts = session('saved_accounts', []);
+                            @endphp
 
-    <strong class="account-switcher-title">Switch Accounts</strong>
+                            @forelse($savedAccounts as $account)
 
-    @php
-        $savedAccounts = session('saved_accounts', []);
-    @endphp
+                                <div class="saved-account-item">
 
-    @forelse($savedAccounts as $account)
+                                    <div class="saved-account-info">
 
-        <div class="saved-account-item">
+                                        <div class="account-name-row">
+                                            <svg class="account-icon">
+                                                <use href="#icon-user"></use>
+                                            </svg>
 
-    <div class="saved-account-info">
+                                            <strong>{{ $account['name'] }}</strong>
+                                        </div>
 
-        <div class="account-name-row">
-            <svg class="account-icon">
-                <use href="#icon-user"></use>
-            </svg>
+                                        <small>{{ $account['role'] ?? 'User' }}</small>
 
-            
-            <strong>{{ $account['name'] }}</strong>
-        </div>
+                                    </div>
 
-    
-        <small>{{ $account['role'] ?? 'User' }}</small>
+                                    @if($account['id'] != $user->id)
 
-    </div>
+                                        <form method="POST"
+                                              action="{{ route('accounts.switch', $account['id']) }}">
+                                            @csrf
 
-    @if($account['id'] != $user->id)
+                                            <button type="submit" class="account-switch-btn">
+                                                <span>⇄</span> Switch
+                                            </button>
+                                        </form>
 
-        <form method="POST"
-              action="{{ route('accounts.switch', $account['id']) }}">
-            @csrf
+                                    @else
 
-            <button type="submit" class="account-switch-btn">
-                <span>⇄</span> Switch
-            </button>
-        </form>
+                                        <span class="current-account-label">
+                                            ✓ Current
+                                        </span>
 
-    @else
+                                    @endif
 
-        <span class="current-account-label">
-            ✓ Current
-        </span>
+                                </div>
 
-    @endif
+                            @empty
 
-</div>
+                                <p class="no-saved-accounts">No other accounts added.</p>
 
-    @empty
-        <p class="no-saved-accounts">No other accounts added.</p>
-    @endforelse
+                            @endforelse
 
-    <div class="profile-menu-divider"></div>
+                            <div class="profile-menu-divider"></div>
 
-    <details class="add-account-dropdown">
-        <summary>
-   <svg class="account-icon"
-     viewBox="0 0 24 24"
-     fill="none"
-     stroke="currentColor"
-     stroke-width="1.8"
-     stroke-linecap="round"
-     stroke-linejoin="round">
-    <circle cx="10" cy="7" r="4"/>
-    <path d="M4 21v-2a6 6 0 0 1 12 0v2"/>
-    <path d="M19 8v6"/>
-    <path d="M16 11h6"/>
-</svg>
-    Add another account
-</summary>
-        <form method="POST" action="{{ route('accounts.add') }}">
-            @csrf
+                            {{-- ADD ANOTHER ACCOUNT --}}
+                            <details class="add-account-dropdown">
 
-            <input type="email"
-                   name="email"
-                   placeholder="Account email"
-                   required>
+                                <summary>
+                                    <svg class="account-icon"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.8"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+                                        <circle cx="10" cy="7" r="4"/>
+                                        <path d="M4 21v-2a6 6 0 0 1 12 0v2"/>
+                                        <path d="M19 8v6"/>
+                                        <path d="M16 11h6"/>
+                                    </svg>
 
-            <input type="password"
-                   name="password"
-                   placeholder="Account password"
-                   required>
+                                    Add another account
+                                </summary>
 
-            <button type="submit">Add Account</button>
-        </form>
-    </details>
+                                <form method="POST" action="{{ route('accounts.add') }}">
+                                    @csrf
 
-</div>
+                                    <input type="email"
+                                           name="email"
+                                           placeholder="Account email"
+                                           required>
 
+                                    <input type="password"
+                                           name="password"
+                                           placeholder="Account password"
+                                           required>
 
+                                    <button type="submit">Add Account</button>
+                                </form>
 
+                            </details>
 
-<form method="POST" action="{{ route('admin.logout') }}">
-    @csrf
+                        </div>
 
-    <button type="submit" class="dropdown-logout">
-        <svg><use href="#icon-logout"></use></svg>
-        Logout
-    </button>
-</form>
+                        {{-- LOGOUT --}}
+                        <form method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+
+                            <button type="submit" class="dropdown-logout">
+                                <svg><use href="#icon-logout"></use></svg>
+                                Logout
+                            </button>
+                        </form>
 
                     </div>
-
                 </details>
 
             </div>
-
         </div>
 
-
-
     </header>
-
 
     {{-- MAIN CONTENT --}}
     <div class="main-area">
 
         <main class="page-content">
-
-           
 
             @if (session('success'))
                 <div class="alert alert-success">
@@ -562,6 +588,62 @@ document.addEventListener('click', function (event) {
     </div>
 
 </div>
+
+{{-- THEME TOGGLE FUNCTIONALITY --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const toggle = document.getElementById('adminThemeToggle');
+    const icon = document.getElementById('themeToggleIcon');
+
+    if (!toggle || !icon) {
+        return;
+    }
+
+    function applyTheme(theme) {
+
+        document.documentElement.setAttribute('data-theme', theme);
+
+        if (theme === 'dark') {
+
+            icon.innerHTML = `
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+            `;
+
+            toggle.title = 'Switch to light mode';
+            toggle.setAttribute('aria-label', 'Switch to light mode');
+
+        } else {
+
+            icon.innerHTML = `
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path>
+            `;
+
+            toggle.title = 'Switch to dark mode';
+            toggle.setAttribute('aria-label', 'Switch to dark mode');
+
+        }
+    }
+
+    const savedTheme = localStorage.getItem('tanovaflow-admin-theme') || 'dark';
+
+    applyTheme(savedTheme);
+
+    toggle.addEventListener('click', function () {
+
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+        localStorage.setItem('tanovaflow-admin-theme', newTheme);
+
+        applyTheme(newTheme);
+
+    });
+
+});
+</script>
 
 </body>
 </html>

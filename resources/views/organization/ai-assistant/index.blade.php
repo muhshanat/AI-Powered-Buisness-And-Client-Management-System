@@ -566,9 +566,8 @@
 
                         <select class="provider-select" id="main-provider">
                             <option value="gemini">Google Gemini</option>
-                            <option value="openai">OpenAI (ChatGPT)</option>
-                            <option value="claude">Anthropic (Claude)</option>
-                            <option value="openrouter">OpenRouter</option>
+                            <option value="groq">Groq</option>
+                           
                         </select>
 
                         <div class="ui-notice">
@@ -768,87 +767,71 @@
                         <h4>AI Provider Configuration</h4>
                         <p>Choose an AI provider or configure automatic provider fallback.</p>
 
-                        <div class="trainer-field">
-                            <label>Provider Mode</label>
+                      
+<form action="{{ route('organization.ai-assistant.provider.save') }}" method="POST">
+    @csrf
 
-                            <div class="mode-options">
-                                <label class="mode-option">
-                                    <input type="radio" name="provider-mode" value="auto" checked>
-                                    Automatic
-                                    <p>Switch providers when limits are reached.</p>
-                                </label>
+    <div class="trainer-field">
+        <label>Provider Mode</label>
 
-                                <label class="mode-option">
-                                    <input type="radio" name="provider-mode" value="manual">
-                                    Manual
-                                    <p>Use your selected provider.</p>
-                                </label>
-                            </div>
-                        </div>
+        <div class="mode-options">
+            <label class="mode-option">
+                <input type="radio" name="provider-mode" value="auto" checked>
+                Automatic
+                <p>Switch providers when limits are reached.</p>
+            </label>
 
-                        <div class="trainer-field">
-                            <label>Primary AI Provider</label>
-                            <select class="provider-select" id="provider-choice">
-                                <option value="gemini">Google Gemini</option>
-                                <option value="openai">OpenAI (ChatGPT)</option>
-                                <option value="claude">Anthropic (Claude)</option>
-                                <option value="openrouter">OpenRouter</option>
-                            </select>
-                        </div>
+            <label class="mode-option">
+                <input type="radio" name="provider-mode" value="manual">
+                Manual
+                <p>Use your selected provider.</p>
+            </label>
+        </div>
+    </div>
 
-                        <h4 style="margin: 20px 0 10px;">Fallback Priority Preview</h4>
+    <div class="trainer-field">
+        <label>Primary AI Provider</label>
+        <select class="provider-select" id="provider-choice" name="provider">
+            <option value="gemini" {{ $selectedProvider === 'gemini' ? 'selected' : '' }}>
+                Google Gemini
+            </option>
+            <option value="groq" {{ $selectedProvider === 'groq' ? 'selected' : '' }}>
+                Groq
+            </option>
+        </select>
+    </div>
 
-                        <div class="provider-list">
+    <h4 style="margin: 20px 0 10px;">Fallback Priority Preview</h4>
 
-                            <div class="provider-row">
-                                <span class="priority-number">1</span>
-                                <div class="provider-icon">G</div>
-                                <div class="provider-info">
-                                    <strong>Google Gemini</strong>
-                                    <span>Primary provider</span>
-                                </div>
-                            </div>
+    <div class="provider-list">
+        <div class="provider-row">
+            <span class="priority-number">1</span>
+            <div class="provider-icon">G</div>
+            <div class="provider-info">
+                <strong>Google Gemini</strong>
+                <span>Available provider</span>
+            </div>
+        </div>
 
-                            <div class="provider-row">
-                                <span class="priority-number">2</span>
-                                <div class="provider-icon">O</div>
-                                <div class="provider-info">
-                                    <strong>OpenAI</strong>
-                                    <span>First fallback</span>
-                                </div>
-                            </div>
+        <div class="provider-row">
+            <span class="priority-number">2</span>
+            <div class="provider-icon">G</div>
+            <div class="provider-info">
+                <strong>Groq</strong>
+                <span>Available provider</span>
+            </div>
+        </div>
+    </div>
 
-                            <div class="provider-row">
-                                <span class="priority-number">3</span>
-                                <div class="provider-icon">C</div>
-                                <div class="provider-info">
-                                    <strong>Claude</strong>
-                                    <span>Second fallback</span>
-                                </div>
-                            </div>
+    <div class="ui-notice">
+        Select your primary AI provider and save your settings.
+    </div>
 
-                            <div class="provider-row">
-                                <span class="priority-number">4</span>
-                                <div class="provider-icon">R</div>
-                                <div class="provider-info">
-                                    <strong>OpenRouter</strong>
-                                    <span>Additional fallback</span>
-                                </div>
-                            </div>
+    <button type="submit" class="trainer-button" style="margin-top:15px;">
+        Save Provider Settings
+    </button>
+</form>
 
-                        </div>
-
-                        <div class="ui-notice">
-                            This is a UI preview. Provider API keys, model selection,
-                            usage tracking and automatic fallback are not connected yet.
-                        </div>
-
-                        <button type="button" class="trainer-button" style="margin-top:15px;">
-                            Save Provider Settings (UI only)
-                        </button>
-                    </div>
-
-                </div>
 
                 {{-- TEST AI --}}
                 <div class="trainer-panel" id="panel-test">

@@ -21,7 +21,6 @@ class Organization extends Model
         'status',
     ];
 
-    // Organization owner and staff members
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'organization_user')
@@ -29,13 +28,11 @@ class Organization extends Model
             ->withTimestamps();
     }
 
-    // Only active organization members
     public function activeUsers(): BelongsToMany
     {
         return $this->users()->wherePivot('is_active', true);
     }
 
-    // Organization products
     public function products()
     {
         return $this->hasMany(Product::class);
@@ -44,6 +41,11 @@ class Organization extends Model
     public function websiteConnection()
     {
         return $this->hasOne(WebsiteConnection::class);
+    }
+
+    public function aiSetting()
+    {
+        return $this->hasOne(OrganizationAISetting::class);
     }
 
     public function whatsappConnection()
@@ -61,25 +63,21 @@ class Organization extends Model
         return $this->hasOne(InstagramConnection::class);
     }
 
-    // Organization services
     public function services()
     {
         return $this->hasMany(Service::class);
     }
 
-    // Organization orders
     public function orders()
     {
         return $this->hasMany(Order::class);
     }
 
-    // Organization appointments
     public function appointments()
     {
         return $this->hasMany(Appointment::class);
     }
 
-    // Organization conversations
     public function conversations()
     {
         return $this->hasMany(Conversation::class);

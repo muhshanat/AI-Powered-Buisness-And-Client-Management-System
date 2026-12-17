@@ -51,4 +51,18 @@ return [
         'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v27.0'),
     ],
 
+    'ai' => [
+    'provider' => env('AI_PROVIDER', 'gemini'),
+],
+
+    'openai' => [
+    'key' => env('OPENAI_API_KEY'),
+    'model' => env('OPENAI_MODEL', 'gpt-4.1-mini'),
+],
+
+'groq' => [
+    'key' => env('GROQ_API_KEY'),
+    'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
+],
+
 ];
