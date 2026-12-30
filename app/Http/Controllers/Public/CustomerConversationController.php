@@ -4,16 +4,18 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
+use App\Models\Organization;
 use App\Services\AI\AIAssistantService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class CustomerConversationController extends Controller
 {
     public function create(int $organizationId)
     {
-        $organization = \App\Models\Organization::where('status', 'approved')
+        $organization = Organization::where('status', 'approved')
             ->findOrFail($organizationId);
 
         return view('public.chat.create', compact('organization'));
@@ -21,7 +23,7 @@ class CustomerConversationController extends Controller
 
     public function store(Request $request, int $organizationId)
     {
-        $organization = \App\Models\Organization::where('status', 'approved')
+        $organization = Organization::where('status', 'approved')
             ->findOrFail($organizationId);
 
         $validated = $request->validate([
@@ -68,6 +70,8 @@ class CustomerConversationController extends Controller
         string $token,
         AIAssistantService $aiAssistant
     ) {
+         set_time_limit(120);
+         
         $conversation = Conversation::where('public_token', $token)
             ->where('channel', 'website')
             ->firstOrFail();
@@ -93,26 +97,34 @@ class CustomerConversationController extends Controller
 
         if ($conversation->status === 'open') {
             try {
-                $aiReply = $aiAssistant->chat(
+                $aiReply = trim((string) $aiAssistant->chat(
                     $conversation->organization_id,
                     $validated['message'],
                     $conversation
-                );
+                ));
 
-                $conversation->messages()->create([
-                    'sender_type' => 'organization',
-                    'message' => $aiReply,
-                ]);
-
-                $conversation->update([
-                    'last_message_at' => now(),
-                ]);
+                if ($aiReply === '') {
+                    throw new RuntimeException(
+                        'The AI assistant returned an empty reply.'
+                    );
+                }
             } catch (\Throwable $e) {
                 Log::error('AI customer chat reply failed', [
                     'conversation_id' => $conversation->id,
                     'error' => $e->getMessage(),
                 ]);
+
+                $aiReply = 'Sorry, I can’t answer that right now. Please try again or contact our support team.';
             }
+
+            $conversation->messages()->create([
+                'sender_type' => 'organization',
+                'message' => $aiReply,
+            ]);
+
+            $conversation->update([
+                'last_message_at' => now(),
+            ]);
         }
 
         return redirect()

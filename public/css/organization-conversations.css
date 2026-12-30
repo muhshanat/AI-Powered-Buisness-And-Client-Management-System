@@ -195,7 +195,7 @@
 .chat-container {
     background: #ffffff;
     border: 1px solid #e3edf7;
-    border-radius: 12px;
+    border-radius: 0 px;
     margin-bottom: 22px;
     overflow: hidden;
 }
@@ -866,82 +866,78 @@
     }
 }
 
-.order-details-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    margin: 18px 0;
+/* Reduce space above the conversation cards */
+.org-content {
+    padding-top: 0px;
+     padding-left: 0px;
+     padding-right: 0px;
+     padding-bottom: 0 px;
+    
 }
 
-.order-info-card {
-    padding: 20px;
-    border: 1px solid #dce6f0;
-    border-radius: 12px;
+.inbox-page {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    min-height: calc(100vh - 150px);
     background: #fff;
+    border: 1px solid #e3edf7;
+    border-radius: 0;
+    overflow: hidden;
 }
 
-.order-info-card h3 {
-    margin: 0 0 14px;
-    color: #243b53;
-    font-size: 17px;
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
 }
 
-.order-info-card p {
-    margin: 9px 0;
-    color: #405b78;
-    line-height: 1.5;
-}
-
-.order-items-card,
-.order-update-card {
-    margin-top: 18px;
-}
-
-.order-form-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin: 16px 0;
-}
-
-.order-form-grid .form-group {
+.org-main {
+    height: 100vh;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    overflow: hidden;
 }
 
-.order-form-grid label {
-    color: #405b78;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.order-form-grid input,
-.order-form-grid select {
+.org-topbar {
+    flex: 0 0 70px;
     box-sizing: border-box;
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
-    border: 1px solid #cbdbea;
-    border-radius: 8px;
-    background: #fff;
-    color: #243b53;
-    font: inherit;
 }
 
-.order-review-note {
-    margin: 18px 0;
-    padding: 14px 16px;
-    border: 1px solid #f0dca9;
-    border-radius: 9px;
-    background: #fff8e8;
-    color: #76520a;
-    line-height: 1.5;
+.org-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-@media (max-width: 800px) {
-    .order-details-grid,
-    .order-form-grid {
-        grid-template-columns: 1fr;
-    }
+.inbox-page {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.inbox-list {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.inbox-chat-panel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.inbox-chat-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.inbox-message-form,
+.inbox-chat-header {
+    flex: 0 0 auto;
 }

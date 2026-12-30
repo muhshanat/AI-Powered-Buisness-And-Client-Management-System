@@ -19,14 +19,14 @@ class ProductInventoryService
             ->where('is_draft', false)
             ->first();
 
-        if (!$product) {
+        if (! $product) {
             return [
                 'found' => false,
                 'message' => 'Product not found.',
             ];
         }
 
-        if (!$product->purchasable) {
+        if (! $product->purchasable) {
             return [
                 'found' => true,
                 'available' => false,
@@ -39,52 +39,118 @@ class ProductInventoryService
             ->where('published', true)
             ->get();
 
-        // If the product has variants, check variant-level inventory.
-        if ($variants->isNotEmpty()) {
+        $variantData = $variants->map(fn ($variant) => [
+            'id' => $variant->id,
+            'name' => $variant->title,
+            'sku' => $variant->sku,
+            'price' => $variant->price,
+            'stock' => $variant->stock,
+            'available' => (bool) $variant->stock_status
+                && $variant->stock > 0,
+            'attributes' => $variant->attributes ?? [],
+        ])->values();
 
-            if ($variantTitle !== null) {
-                $matchedVariant = $variants->first(
-                    fn ($variant) =>
-                        stripos($variant->title, $variantTitle) !== false
-                );
+        if ($variantTitle !== null) {
+            $normalize = fn ($value) => preg_replace(
+                '/[^\pL\pN]/u',
+                '',
+                mb_strtolower(trim((string) $value))
+            ) ?? '';
 
-                if (!$matchedVariant) {
+            $requested = $normalize($variantTitle);
+
+            $matchedVariant = $variants->first(function ($variant) use (
+                $normalize,
+                $requested
+            ) {
+                $searchableValues = [
+                    $variant->title,
+                    $variant->sku,
+                    is_array($variant->attributes)
+                        ? json_encode($variant->attributes)
+                        : $variant->attributes,
+                ];
+
+                foreach ($searchableValues as $value) {
+                    $candidate = $normalize($value);
+
+                    if (
+                        $candidate !== ''
+                        && (
+                            str_contains($candidate, $requested)
+                            || str_contains($requested, $candidate)
+                        )
+                    ) {
+                        return true;
+                    }
+                }
+
+                return false;
+            });
+
+            if ($matchedVariant) {
+                return [
+                    'found' => true,
+                    'variant_found' => true,
+                    'product' => $product->name,
+                    'variants' => [[
+                        'id' => $matchedVariant->id,
+                        'name' => $matchedVariant->title,
+                        'sku' => $matchedVariant->sku,
+                        'price' => $matchedVariant->price,
+                        'stock' => $matchedVariant->stock,
+                        'available' => (bool) $matchedVariant->stock_status
+                            && $matchedVariant->stock > 0,
+                        'attributes' => $matchedVariant->attributes ?? [],
+                    ]],
+                ];
+            }
+
+            // The requested code might be the product's SKU, not a variant SKU.
+            if (
+                $requested !== ''
+                && $normalize($product->sku) === $requested
+            ) {
+                if ($variantData->isNotEmpty()) {
                     return [
                         'found' => true,
-                        'variant_found' => false,
+                        'variant_found' => true,
+                        'product_sku_match' => true,
                         'product' => $product->name,
-                        'message' => 'Requested variant not found.',
+                        'variants' => $variantData
+                            ->sortByDesc('available')
+                            ->values()
+                            ->all(),
                     ];
                 }
 
                 return [
                     'found' => true,
                     'variant_found' => true,
+                    'product_sku_match' => true,
                     'product' => $product->name,
-                    'variants' => [[
-                        'name' => $matchedVariant->title,
-                        'price' => $matchedVariant->price,
-                        'stock' => $matchedVariant->stock,
-                        'available' => (bool) $matchedVariant->stock_status
-                            && $matchedVariant->stock > 0,
-                    ]],
+                    'price' => $product->price,
+                    'stock' => $product->stock,
+                    'available' => $product->stock > 0,
                 ];
             }
 
             return [
                 'found' => true,
+                'variant_found' => false,
                 'product' => $product->name,
-                'variants' => $variants->map(fn ($variant) => [
-                    'name' => $variant->title,
-                    'price' => $variant->price,
-                    'stock' => $variant->stock,
-                    'available' => (bool) $variant->stock_status
-                        && $variant->stock > 0,
-                ])->values()->toArray(),
+                'message' => 'Requested variant or product code not found.',
             ];
         }
 
-        // Products without variants use product-level inventory.
+        if ($variantData->isNotEmpty()) {
+            return [
+                'found' => true,
+                'product' => $product->name,
+                'variants' => $variantData->all(),
+            ];
+        }
+
         return [
             'found' => true,
             'product' => $product->name,

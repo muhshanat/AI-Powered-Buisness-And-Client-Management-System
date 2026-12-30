@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Organization\AIAssistantController;
 use App\Http\Controllers\Organization\OrganizationSettingsController;
 use App\Http\Controllers\Organization\OrganizationTwoFactorController;
+use App\Http\Controllers\Auth\OrganizationRegistrationController;
 
 // Home
 Route::get('/', function () {
@@ -800,6 +801,16 @@ Route::post('/webhooks/messenger', [MessengerWebhookController::class, 'receive'
 
 Route::view('/register-organization', 'auth.organization-register')
     ->name('organization.register');
+
+    Route::get('/register-organization', [
+    OrganizationRegistrationController::class,
+    'create',
+])->name('organization.register');
+
+Route::post('/register-organization', [
+    OrganizationRegistrationController::class,
+    'store',
+])->name('organization.register.store');
 
 // Authentication Routes
 require __DIR__.'/auth.php';

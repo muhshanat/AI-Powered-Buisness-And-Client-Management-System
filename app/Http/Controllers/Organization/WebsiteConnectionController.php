@@ -284,6 +284,20 @@ public function sync()
 
                     $pricing = $item['pricing'] ?? [];
 
+
+
+                    $sourceUrl = $item['url'] ?? null;
+
+if (filled($sourceUrl)) {
+    $sourceUrl = preg_replace(
+        '#^https?://dev\.dreamsgallerybd\.com/products/#i',
+        'https://dreamsgallerybd.com/product/',
+        $sourceUrl
+    );
+}
+
+
+
                     $productData = [
                         'organization_id' => $organization->id,
                         'name' => $title,
@@ -304,7 +318,7 @@ public function sync()
                                 ? 'active'
                                 : 'inactive',
 
-                        'source_url' => $item['url'] ?? null,
+                        'source_url' => $sourceUrl,                        
                         'sku' => $item['sku'] ?? null,
                         'brand' => $item['brand'] ?? null,
                         'weight' => $item['weight'] ?? null,

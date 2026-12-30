@@ -156,7 +156,123 @@ class AIAssistantService
             throw new RuntimeException('Groq returned an empty response.');
         }
 
-        return $answer;
+        return trim($answer);
+    }
+
+    private function normalizeProductText(string $text): string
+    {
+        return preg_replace(
+            '/[^a-z0-9]+/i',
+            '',
+            mb_strtolower($text)
+        ) ?? '';
+    }
+
+    private function customerFacingProductUrl(?string $url): ?string
+    {
+        if (! filled($url)) {
+            return null;
+        }
+
+        return preg_replace(
+            '#^https?://dev\.dreamsgallerybd\.com/products/#i',
+            'https://dreamsgallerybd.com/product/',
+            $url
+        ) ?? $url;
+    }
+
+    private function appendProductLink(
+        string $reply,
+        ?string $sourceUrl
+    ): string {
+        $url = $this->customerFacingProductUrl($sourceUrl);
+
+        if (! $url) {
+            return $reply;
+        }
+
+        $reply = preg_replace('~https?://[^\s<]+~i', '', $reply) ?? $reply;
+
+        $reply = preg_replace(
+            '/(?:I can help you confirm your order here in chat\. You can also choose your variant and order on the website:|I can also help you complete the order here in chat\. You can choose your variant on the product page:)\s*/i',
+            '',
+            $reply
+        ) ?? $reply;
+
+        $reply = trim(
+            preg_replace('/\n{3,}/', "\n\n", $reply) ?? $reply
+        );
+
+        return rtrim($reply)
+            . "\n\nI can help you confirm your order here in chat. You can also choose your variant and order on the website:"
+            . "\n"
+            . $url;
+    }
+
+    private function addOrderPageLink(
+        string $reply,
+        array $intent,
+        array $products
+    ): string {
+        $productIds = collect($intent['items'] ?? [])
+            ->pluck('product_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique();
+
+        if ($productIds->isEmpty()) {
+            return $reply;
+        }
+
+        $product = collect($products)->first(
+            fn ($item) =>
+                $productIds->contains((int) ($item['id'] ?? 0))
+                && filled($item['source_url'] ?? null)
+        );
+
+        if (! $product) {
+            return $reply;
+        }
+
+        return $this->appendProductLink(
+            $reply,
+            $product['source_url'] ?? null
+        );
+    }
+
+    private function getProductFromOrderSummary(
+        Conversation $conversation,
+        array $products
+    ): ?array {
+        $lastAssistantMessage = $conversation->messages()
+            ->where('sender_type', 'organization')
+            ->latest()
+            ->value('message') ?? '';
+
+        if (! preg_match(
+            '/confirm|place this order|order details/i',
+            $lastAssistantMessage
+        )) {
+            return null;
+        }
+
+        $normalizedSummary = $this->normalizeProductText($lastAssistantMessage);
+
+        return collect($products)
+            ->filter(function ($product) use ($normalizedSummary) {
+                $normalizedName = $this->normalizeProductText(
+                    (string) ($product['name'] ?? '')
+                );
+
+                return $normalizedName !== ''
+                    && str_contains($normalizedSummary, $normalizedName);
+            })
+            ->sortByDesc(fn ($product) => strlen(
+                $this->normalizeProductText(
+                    (string) ($product['name'] ?? '')
+                )
+            ))
+            ->first();
     }
 
     private function handleChatOrder(
@@ -179,6 +295,8 @@ class AIAssistantService
                 return [
                     'id' => $product->id,
                     'name' => $product->name,
+                    'sku' => $product->sku,
+                    'source_url' => $product->source_url,
                     'price' => $product->price,
                     'stock' => $product->stock,
                     'available' => $product->stock > 0,
@@ -186,6 +304,7 @@ class AIAssistantService
                         ->map(fn ($variant) => [
                             'id' => $variant->id,
                             'name' => $variant->title,
+                            'sku' => $variant->sku,
                             'price' => $variant->price,
                             'stock' => $variant->stock,
                             'available' => (bool) $variant->stock_status
@@ -247,18 +366,22 @@ Return only valid JSON with this shape:
   ]
 }
 
-
-
 Rules:
 - Use action not_order for ordinary questions or product browsing.
 - Use catalog IDs exactly. Never invent product IDs, variant IDs, prices, or stock.
-- Facebook does not provide the customer's phone, email, or delivery address. Ask for missing details.
+- Select a product only when its name or SKU matches the customer's request.
+- If no catalog product matches the requested name or SKU, say it was not found. Do not substitute another product.
+- Facebook does not provide the customer's phone, email, or delivery address. Ask the customer for any missing details.
 - Phone number and delivery address are required. Email is optional.
 - Never guess customer contact details.
 - If the product, required variant, quantity, phone number, or delivery address is missing, use collect_details and ask for it.
+- When you identify a product, include its catalog product_id in items, even if you still need to ask for the variant, quantity, or address.
 - If all details are available but the customer has not confirmed the final summary, use await_confirmation. Summarize the product, variant, quantity, phone number, and delivery address, then ask for confirmation.
 - Use create_order only after the customer explicitly confirms that complete summary.
+- If the latest message gives a phone number or delivery address, or is a short confirmation, and the recent conversation shows an existing order request, continue that order using its earlier product and details. Do not use not_order just because the latest message does not repeat the product name.
+- If required order details are still missing, use collect_details and ask only for those missing details.
 - For create_order, set customer_confirmed to true and include the name, phone, optional email, delivery address, and item IDs and quantities.
+- Do not include product URLs or website links. The application adds a product link only when a catalog product ID is selected.
 - The organization reviews the request and confirms availability and delivery charges. Do not claim the order is fully confirmed.
 - Reply in the customer's language.
 ";
@@ -268,13 +391,38 @@ Rules:
             $prompt
         ));
 
-        $raw = preg_replace('/^```(?:json)?\s*/i', '', $raw);
-        $raw = preg_replace('/\s*```$/', '', $raw);
+        $raw = preg_replace('/^```(?:json)?\s*/i', '', $raw) ?? $raw;
+        $raw = preg_replace('/\s*```$/', '', $raw) ?? $raw;
 
         $intent = json_decode($raw, true);
 
         if (! is_array($intent)) {
-            return null;
+            $firstBrace = strpos($raw, '{');
+            $lastBrace = strrpos($raw, '}');
+
+            if (
+                $firstBrace !== false
+                && $lastBrace !== false
+                && $lastBrace >= $firstBrace
+            ) {
+                $json = substr(
+                    $raw,
+                    $firstBrace,
+                    $lastBrace - $firstBrace + 1
+                );
+
+                $intent = json_decode($json, true);
+            }
+        }
+
+        if (! is_array($intent)) {
+            Log::warning('AI returned invalid chat order JSON.', [
+                'conversation_id' => $conversation->id,
+                'response' => $raw,
+                'json_error' => json_last_error_msg(),
+            ]);
+
+            return 'Sorry, I could not process that message. Please try again or contact support.';
         }
 
         $action = $intent['action'] ?? 'not_order';
@@ -286,19 +434,134 @@ Rules:
             return null;
         }
 
+        /*
+         * If the customer is confirming an order, recover its product ID
+         * from the latest assistant order summary. This avoids relying on
+         * the AI to repeat the numeric catalog ID correctly.
+         */
+        $summaryProduct = $this->getProductFromOrderSummary(
+            $conversation,
+            $products
+        );
+
+        if ($summaryProduct) {
+            $items = $intent['items'] ?? [];
+
+            if (! is_array($items) || $items === []) {
+                $items = [[]];
+            }
+
+            $items[0]['product_id'] = (int) $summaryProduct['id'];
+            $intent['items'] = $items;
+        }
+
+        $requestedProductIds = collect($intent['items'] ?? [])
+            ->pluck('product_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique();
+
+        $selectedCatalogProduct = $requestedProductIds->isNotEmpty()
+            ? collect($products)->first(
+                fn ($product) =>
+                    $requestedProductIds->contains((int) ($product['id'] ?? 0))
+            )
+            : null;
+
+        $messageTerms = preg_split(
+            '/[^\pL\pN]+/u',
+            mb_strtolower($message),
+            -1,
+            PREG_SPLIT_NO_EMPTY
+        ) ?: [];
+
+        $stopWords = [
+            'the', 'and', 'for', 'want', 'need', 'buy', 'order',
+            'please', 'available', 'this', 'that', 'with',
+            'phone', 'mobile', 'number', 'address', 'delivery',
+            'confirm', 'confirmed', 'confirmation', 'yes', 'yeah',
+            'yep', 'okay', 'ok',
+        ];
+
+        $messageTerms = array_values(array_unique(array_filter(
+            $messageTerms,
+            fn ($term) =>
+                mb_strlen($term) >= 3
+                && ! in_array($term, $stopWords, true)
+        )));
+
+        $isOrderFollowUp = preg_match(
+            '/\b(phone|mobile|number|address|delivery|confirm|confirmed|confirmation|yes|yeah|yep|okay|ok)\b/i',
+            $message
+        ) === 1;
+
+        if (! $isOrderFollowUp && count($messageTerms) >= 2) {
+            if (! $selectedCatalogProduct) {
+                return "I couldn't find that exact product in the catalog. Please check the product name or SKU, or contact support.";
+            }
+
+            $productText = mb_strtolower(
+                ($selectedCatalogProduct['name'] ?? '')
+                . ' '
+                . ($selectedCatalogProduct['sku'] ?? '')
+            );
+
+            foreach ($selectedCatalogProduct['variants'] ?? [] as $variant) {
+                $productText .= ' '
+                    . ($variant['name'] ?? '')
+                    . ' '
+                    . ($variant['sku'] ?? '');
+            }
+
+            $productTerms = preg_split(
+                '/[^\pL\pN]+/u',
+                $productText,
+                -1,
+                PREG_SPLIT_NO_EMPTY
+            ) ?: [];
+
+            $matchingTerms = count(array_intersect(
+                $messageTerms,
+                array_unique($productTerms)
+            ));
+
+            if ($matchingTerms < 2) {
+                Log::warning('AI selected a product that does not match the customer message.', [
+                    'conversation_id' => $conversation->id,
+                    'message' => $message,
+                    'selected_product_id' => $selectedCatalogProduct['id'] ?? null,
+                    'selected_product_name' => $selectedCatalogProduct['name'] ?? null,
+                ]);
+
+                return "I couldn't find that exact product in the catalog. Please check the product name or SKU, or contact support.";
+            }
+        }
+
         if (in_array($action, ['collect_details', 'await_confirmation'], true)) {
-            return $reply !== ''
+            $reply = $reply !== ''
                 ? $reply
                 : 'Please share the missing order details so I can prepare your request.';
+
+            return $this->addOrderPageLink(
+                $reply,
+                $intent,
+                $products
+            );
         }
 
         if (
             $action !== 'create_order' ||
             ($intent['customer_confirmed'] ?? false) !== true
         ) {
-            return $reply !== ''
+            $reply = $reply !== ''
                 ? $reply
                 : 'Please confirm the product, quantity, and delivery address before I submit the request.';
+
+            return $this->addOrderPageLink(
+                $reply,
+                $intent,
+                $products
+            );
         }
 
         try {
@@ -306,6 +569,9 @@ Rules:
                 $conversation,
                 [
                     'customer_confirmed' => true,
+                    'customer_name' => $intent['customer_name'] ?? null,
+                    'customer_phone' => $intent['customer_phone'] ?? null,
+                    'customer_email' => $intent['customer_email'] ?? null,
                     'delivery_address' => $intent['delivery_address'] ?? null,
                     'delivery_charge' => null,
                     'items' => $intent['items'] ?? [],
@@ -320,7 +586,13 @@ Rules:
             return 'I could not submit that request because product availability or details may have changed. Please check the product and variant details, then confirm again.';
         }
 
-        return "Your order request {$order->order_number} was sent to the organization for review. The organization will confirm availability and delivery charges.";
+        $reply = "Your order request {$order->order_number} was sent to the organization for review. The organization will confirm availability and delivery charges.";
+
+        return $this->addOrderPageLink(
+            $reply,
+            $intent,
+            $products
+        );
     }
 
     public function chat(
@@ -352,7 +624,10 @@ Rules:
                 ->implode("\n")
             : 'No previous conversation history.';
 
-        if ($conversation && $conversation->channel === 'website') {
+        if (
+            $conversation
+            && in_array($conversation->channel, ['website', 'facebook'], true)
+        ) {
             $orderReply = $this->handleChatOrder($conversation, $message);
 
             if ($orderReply !== null) {
@@ -456,7 +731,7 @@ Rules:
 - Use saved business knowledge only when it clearly answers the customer's non-product question.
 - Do not invent business policies or details.
 - If no saved example or knowledge answers the question, set both answers to null.
-- Extract a simple product search word if the customer asks about a product.
+- Extract the complete product name when the customer provides it. Otherwise extract the most useful product search phrase.
 - Do not include Markdown or conversational text.
 
 Saved welcome message:
@@ -472,8 +747,8 @@ Customer message:
         );
 
         $keywordText = trim($keywordText);
-        $keywordText = preg_replace('/^```(?:json)?\s*/i', '', $keywordText);
-        $keywordText = preg_replace('/\s*```$/', '', $keywordText);
+        $keywordText = preg_replace('/^```(?:json)?\s*/i', '', $keywordText) ?? $keywordText;
+        $keywordText = preg_replace('/\s*```$/', '', $keywordText) ?? $keywordText;
 
         $extracted = json_decode($keywordText, true);
 
@@ -505,14 +780,80 @@ Customer message:
             ? ($extracted['variant_keyword'] ?? null)
             : null;
 
-        if (! $keyword) {
-            return "Could you please tell me which product you're interested in?";
+        $directProductMatches = Product::query()
+            ->where('organization_id', $organizationId)
+            ->where('status', 'active')
+            ->where('is_draft', false)
+            ->where('purchasable', true)
+            ->whereNull('deleted_at')
+            ->whereRaw(
+                'LOWER(?) LIKE CONCAT("%", LOWER(name), "%")',
+                [$message]
+            )
+            ->with('variants')
+            ->get()
+            ->sortByDesc(fn (Product $product) => mb_strlen($product->name))
+            ->values();
+
+        $stopWords = [
+            'the', 'and', 'for', 'want', 'need', 'buy', 'order',
+            'is', 'this', 'available', 'please', 'do', 'you',
+            'have', 'has', 'it', 'in', 'stock', 'check', 'can',
+            'confirm', 'confirmed', 'confirmation', 'yes', 'yeah', 'yep',
+            'phone', 'mobile', 'number', 'address', 'delivery',
+            'okay', 'ok',
+        ];
+
+        $termsFrom = function (string $text) use ($stopWords): array {
+            $terms = preg_split(
+                '/[^\pL\pN]+/u',
+                mb_strtolower($text),
+                -1,
+                PREG_SPLIT_NO_EMPTY
+            ) ?: [];
+
+            return array_values(array_unique(array_filter(
+                $terms,
+                fn ($term) =>
+                    mb_strlen($term) >= 3
+                    && ! in_array($term, $stopWords, true)
+            )));
+        };
+
+        $queryTerms = $termsFrom($message);
+        $aiTerms = $termsFrom(
+            trim((string) $keyword . ' ' . (string) ($variant ?? ''))
+        );
+
+        $isOrderFollowUp = preg_match(
+            '/\b(phone|mobile|number|address|delivery|confirm|confirmed|confirmation|yes|yeah|yep|okay|ok)\b/i',
+            $message
+        ) === 1;
+
+        $matchingTerms = count(array_intersect($queryTerms, $aiTerms));
+        $requiredMatches = count($queryTerms) <= 1
+            ? count($queryTerms)
+            : (int) ceil(count($queryTerms) * 0.75);
+
+        if (
+            ! $isOrderFollowUp
+            && $directProductMatches->isEmpty()
+            && $queryTerms !== []
+            && $matchingTerms < $requiredMatches
+        ) {
+            return "Sorry, I couldn't find that product in this organization's product catalog. Please check the product name or contact support.";
         }
 
-        $products = $this->productSearch->search(
-            $organizationId,
-            $keyword
-        );
+        if ($directProductMatches->isNotEmpty()) {
+            $products = $directProductMatches;
+        } elseif (filled($keyword)) {
+            $products = $this->productSearch->search(
+                $organizationId,
+                $keyword
+            );
+        } else {
+            return "Could you please tell me which product you're interested in?";
+        }
 
         $selectedProduct = null;
         $inventoryInfo = null;
@@ -621,7 +962,10 @@ Rules:
 - Use this format: 1. Shade #01 — Price: 150.00 — Stock: 20
 - Do not combine variants into one paragraph.
 - Do not add a greeting unless the customer greets you.
+- Do not include product URLs or website links. The application adds the product link once.
 - Use plain text. Do not use bold markers or asterisks.
+- Use the latest customer message to identify the product. Do not substitute a product mentioned earlier in the conversation.
+- If the latest message includes a product code such as ER-54, return it as variant_keyword.
 
 Customer message:
 {$message}
@@ -636,21 +980,17 @@ Verified inventory:
 " . json_encode(
     $inventoryInfo,
     JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
-);
+) . "
+";
 
-$answer = $this->generateAIResponse(
-    $organizationId,
-    $prompt
-);
+        $answer = $this->generateAIResponse(
+            $organizationId,
+            $prompt
+        );
 
-        if (filled($selectedProduct->source_url)) {
-            $answer .= "\n\nOrder page (choose your shade there):\n"
-                . $selectedProduct->source_url;
-        }
-
-        return $answer;
+        return $this->appendProductLink(
+            $answer,
+            $selectedProduct->source_url
+        );
     }
-
-    }
-
-
+}

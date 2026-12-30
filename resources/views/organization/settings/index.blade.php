@@ -8,12 +8,18 @@
     .settings-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
-        max-width: 1400px;
-        margin: 24px auto;
+        
+        margin: 0 auto 24px;
         align-items: start;
+        row-gap: 5px;
+        column-gap: 5px;
+
+         max-width: none;
+        margin-left: 0;
+        margin-right: 0;
     }
 
+    
     .content-card {
         box-sizing: border-box;
         width: 100%;
@@ -28,6 +34,7 @@
     .settings-grid > .content-card {
         max-width: none;
         margin: 0;
+        border-radius: 0;
     }
 
     .settings-grid > .content-card:first-child {
@@ -217,6 +224,42 @@
         background: #fff7e6;
         color: #946200;
     }
+
+
+    .org-content {
+      padding-top: 10px;
+      padding-left: 40px;
+      padding-right: 40px;
+     
+                   }
+
+
+
+.page-header h2 {
+    font-size: 20px;
+}
+
+.page-header p,
+.two-factor-status {
+    font-size: 14px;
+}
+
+.form-group label,
+.settings-grid label {
+    font-size: 13px;
+}
+
+.form-group input,
+.form-group textarea,
+.two-factor-card input {
+    font-size: 14px;
+    padding: 10px 12px;
+}
+
+.settings-grid .btn {
+    padding: 9px 14px;
+    font-size: 14px;
+}
 
     @media (max-width: 900px) {
         .settings-grid {

@@ -529,197 +529,234 @@
             </div>
 
 
-            <form>
+         <form method="POST" action="{{ route('organization.register.store') }}">
+    @csrf
 
-                <!-- ORGANIZATION INFORMATION -->
+    @if ($errors->any())
+        <div style="margin-bottom: 18px; color: #b42318;">
+            Please correct the errors below and try again.
+        </div>
+    @endif
 
-                <h3 class="section-heading">
-                    <span class="section-number">01</span>
-                    Organization Information
-                </h3>
+    <!-- ORGANIZATION INFORMATION -->
 
-                <div class="form-grid">
+    <h3 class="section-heading">
+        <span class="section-number">01</span>
+        Organization Information
+    </h3>
 
-                    <div class="form-group full">
-                        <label for="organization_name">
-                            Organization Name
-                        </label>
+    <div class="form-grid">
+        <div class="form-group full">
+            <label for="organization_name">Organization Name</label>
 
-                        <input
-                            type="text"
-                            id="organization_name"
-                            placeholder="Enter organization's name"
-                        >
-                    </div>
+            <input
+                type="text"
+                id="organization_name"
+                name="organization_name"
+                value="{{ old('organization_name') }}"
+                required
+                maxlength="255"
+                placeholder="Enter organization's name"
+            >
 
+            @error('organization_name')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                    <div class="form-group">
-                        <label for="organization_email">
-                            Organization Contact Email
-                        </label>
+        <div class="form-group">
+            <label for="organization_email">Organization Contact Email</label>
 
-                        <input
-                            type="email"
-                            id="organization_email"
-                            placeholder="business@example.com"
-                        >
-                    </div>
+            <input
+                type="email"
+                id="organization_email"
+                name="organization_email"
+                value="{{ old('organization_email') }}"
+                required
+                maxlength="255"
+                placeholder="business@example.com"
+            >
 
+            @error('organization_email')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                    <div class="form-group">
-                        <label for="phone">
-                            Phone Number
-                        </label>
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
 
-                        <input
-                            type="tel"
-                            id="phone"
-                            placeholder="Enter phone number"
-                        >
-                    </div>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                value="{{ old('phone') }}"
+                required
+                maxlength="50"
+                placeholder="Enter phone number"
+            >
 
+            @error('phone')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                    <div class="form-group full">
-                        <label for="website">
-                            Website
-                        </label>
+        <div class="form-group full">
+            <label for="website">Website</label>
 
-                        <input
-                            type="url"
-                            id="website"
-                            placeholder="https://example.com"
-                        >
-                    </div>
+            <input
+                type="url"
+                id="website"
+                name="website"
+                value="{{ old('website') }}"
+                maxlength="255"
+                placeholder="https://example.com"
+            >
 
+            @error('website')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                    <div class="form-group full">
-                        <label for="address">
-                            Address
-                        </label>
+        <div class="form-group full">
+            <label for="address">Address</label>
 
-                        <input
-                            type="text"
-                            id="address"
-                            placeholder="Enter organization address"
-                        >
-                    </div>
+            <input
+                type="text"
+                id="address"
+                name="address"
+                value="{{ old('address') }}"
+                maxlength="2000"
+                placeholder="Enter organization address"
+            >
 
+            @error('address')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                    <div class="form-group full">
-                        <label for="description">
-                            Description
-                        </label>
+        <div class="form-group full">
+            <label for="description">Description</label>
 
-                        <textarea
-                            id="description"
-                            placeholder="Briefly describe your organization and business"
-                        ></textarea>
-                    </div>
+            <textarea
+                id="description"
+                name="description"
+                maxlength="5000"
+                placeholder="Briefly describe your organization and business"
+            >{{ old('description') }}</textarea>
 
-                </div>
+            @error('description')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
+    </div>
 
+    <!-- OWNER ACCOUNT DETAILS -->
 
-                <!-- OWNER ACCOUNT DETAILS -->
+    <h3 class="section-heading">
+        <span class="section-number">02</span>
+        Owner Account Details
+    </h3>
 
-                <h3 class="section-heading">
-                    <span class="section-number">02</span>
-                    Owner Account Details
-                </h3>
+    <div class="form-grid">
+        <div class="form-group full">
+            <label for="owner_name">Owner Full Name</label>
 
-                <div class="form-grid">
+            <input
+                type="text"
+                id="owner_name"
+                name="owner_name"
+                value="{{ old('owner_name') }}"
+                required
+                maxlength="255"
+                placeholder="Enter owner's full name"
+            >
 
-                    <div class="form-group full">
-                        <label for="owner_name">
-                            Owner Full Name
-                        </label>
+            @error('owner_name')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                        <input
-                            type="text"
-                            id="owner_name"
-                            placeholder="Enter owner's full name"
-                        >
-                    </div>
+        <div class="form-group full">
+            <label for="owner_email">Owner Login Email</label>
 
+            <input
+                type="email"
+                id="owner_email"
+                name="owner_email"
+                value="{{ old('owner_email') }}"
+                required
+                maxlength="255"
+                placeholder="Enter owner's login email"
+            >
 
-                    <div class="form-group full">
-                        <label for="owner_email">
-                            Owner Login Email
-                        </label>
+            @error('owner_email')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                        <input
-                            type="email"
-                            id="owner_email"
-                            placeholder="Enter owner's login email"
-                        >
-                    </div>
+        <div class="form-group">
+            <label for="password">Password</label>
 
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Create password"
+                >
 
-                    <div class="form-group">
-                        <label for="password">
-                            Password
-                        </label>
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('password', this)"
+                >
+                    Show
+                </button>
+            </div>
 
-                        <div class="password-wrapper">
-                            <input
-                                type="password"
-                                id="password"
-                                placeholder="Create password"
-                            >
+            @error('password')
+                <small style="color: #b42318;">{{ $message }}</small>
+            @enderror
+        </div>
 
-                            <button
-                                type="button"
-                                class="toggle-password"
-                                onclick="togglePassword('password', this)"
-                            >
-                                Show
-                            </button>
-                        </div>
-                    </div>
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
 
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="password_confirmation"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Confirm password"
+                >
 
-                    <div class="form-group">
-                        <label for="confirm_password">
-                            Confirm Password
-                        </label>
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('confirm_password', this)"
+                >
+                    Show
+                </button>
+            </div>
+        </div>
+    </div>
 
-                        <div class="password-wrapper">
-                            <input
-                                type="password"
-                                id="confirm_password"
-                                placeholder="Confirm password"
-                            >
+    <!-- ACTION BUTTONS -->
 
-                            <button
-                                type="button"
-                                class="toggle-password"
-                                onclick="togglePassword('confirm_password', this)"
-                            >
-                                Show
-                            </button>
-                        </div>
-                    </div>
+    <div class="button-group">
+        <button type="submit" class="btn btn-primary">
+            Create Organization →
+        </button>
 
-                </div>
-
-
-                <!-- ACTION BUTTONS -->
-
-                <div class="button-group">
-
-                    <button
-                        type="button"
-                        class="btn btn-primary"
-                    >
-                        Create Organization →
-                    </button>
-
-                    <a href="/" class="btn btn-secondary">
-                        Cancel
-                    </a>
-
-                </div>
-
-            </form>
+        <a href="{{ route('login') }}" class="btn btn-secondary">
+            Cancel
+        </a>
+    </div>
+</form>
 
 
             <div class="login-link">

@@ -290,6 +290,14 @@
                     Sign in to your workspace
                 </button>
 
+                <div class="text-center mt-5 text-sm text-slate-500">
+    Don't have an account?
+    <a href="{{ route('organization.register') }}"
+       class="font-semibold text-blue-600 hover:text-blue-700">
+        Sign Up
+    </a>
+</div>
+
             </form>
 
 
