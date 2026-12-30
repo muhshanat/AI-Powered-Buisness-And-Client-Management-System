@@ -11,19 +11,19 @@ class Conversation extends Model
 {
     use SoftDeletes;
 
-  protected $fillable = [
-    'organization_id',
-    'public_token',
-    'customer_name',
-    'customer_email',
-    'customer_phone',
-    'messenger_sender_id',
-    'subject',
-    'channel',
-    'status',
-    'last_message_at',
-];
-
+    protected $fillable = [
+        'organization_id',
+        'public_token',
+        'customer_name',
+        'customer_email',
+        'customer_phone',
+        'customer_avatar_url',
+        'messenger_sender_id',
+        'subject',
+        'channel',
+        'status',
+        'last_message_at',
+    ];
 
     protected function casts(): array
     {
@@ -32,15 +32,18 @@ class Conversation extends Model
         ];
     }
 
-    // Conversation belongs to an organization
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
-    // Conversation contains multiple messages
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 }

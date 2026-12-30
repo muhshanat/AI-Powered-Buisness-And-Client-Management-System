@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Log;
 
 class CustomerConversationController extends Controller
 {
-    // Display customer contact form
     public function create(int $organizationId)
     {
         $organization = \App\Models\Organization::where('status', 'approved')
@@ -20,7 +19,6 @@ class CustomerConversationController extends Controller
         return view('public.chat.create', compact('organization'));
     }
 
-    // Create a new customer conversation
     public function store(Request $request, int $organizationId)
     {
         $organization = \App\Models\Organization::where('status', 'approved')
@@ -55,7 +53,6 @@ class CustomerConversationController extends Controller
             ->with('success', 'Your message has been sent successfully.');
     }
 
-    // Display customer conversation
     public function show(string $token)
     {
         $conversation = Conversation::where('public_token', $token)
@@ -66,7 +63,6 @@ class CustomerConversationController extends Controller
         return view('public.chat.show', compact('conversation'));
     }
 
-    // Customer sends another message and receives AI response
     public function reply(
         Request $request,
         string $token,
@@ -86,7 +82,6 @@ class CustomerConversationController extends Controller
             'message' => ['required', 'string', 'max:5000'],
         ]);
 
-        // Save customer message
         $conversation->messages()->create([
             'sender_type' => 'customer',
             'message' => $validated['message'],
@@ -96,15 +91,14 @@ class CustomerConversationController extends Controller
             'last_message_at' => now(),
         ]);
 
-        // Generate AI response only for open conversations
         if ($conversation->status === 'open') {
             try {
                 $aiReply = $aiAssistant->chat(
                     $conversation->organization_id,
-                    $validated['message']
+                    $validated['message'],
+                    $conversation
                 );
 
-                // Save AI response as an organization message
                 $conversation->messages()->create([
                     'sender_type' => 'organization',
                     'message' => $aiReply,
@@ -113,7 +107,6 @@ class CustomerConversationController extends Controller
                 $conversation->update([
                     'last_message_at' => now(),
                 ]);
-
             } catch (\Throwable $e) {
                 Log::error('AI customer chat reply failed', [
                     'conversation_id' => $conversation->id,

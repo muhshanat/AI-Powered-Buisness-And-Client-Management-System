@@ -9,7 +9,6 @@ use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    // Get the currently logged-in organization's approved account
     private function currentOrganization()
     {
         return auth('organization')->user()
@@ -19,7 +18,6 @@ class OrderController extends Controller
             ->firstOrFail();
     }
 
-    // Display all organization orders
     public function index()
     {
         $organization = $this->currentOrganization();
@@ -34,7 +32,6 @@ class OrderController extends Controller
         ));
     }
 
-    // Display individual order details
     public function show(Order $order)
     {
         $organization = $this->currentOrganization();
@@ -52,7 +49,6 @@ class OrderController extends Controller
         ));
     }
 
-    // Update order and payment status
     public function update(Request $request, Order $order)
     {
         $organization = $this->currentOrganization();
@@ -71,25 +67,41 @@ class OrderController extends Controller
                     'processing',
                     'shipped',
                     'delivered',
-                    'cancelled'
-                ])
+                    'cancelled',
+                ]),
             ],
-
             'payment_status' => [
                 'required',
                 Rule::in([
                     'unpaid',
                     'paid',
                     'failed',
-                    'refunded'
-                ])
+                    'refunded',
+                ]),
+            ],
+            'delivery_charge' => [
+                'nullable',
+                'numeric',
+                'min:0',
             ],
         ]);
 
-        $order->update($validated);
+        $deliveryCharge = array_key_exists('delivery_charge', $validated)
+            && $validated['delivery_charge'] !== null
+                ? (float) $validated['delivery_charge']
+                : (float) $order->delivery_charge;
+
+        $subtotal = (float) $order->subtotal;
+
+        $order->update([
+            'status' => $validated['status'],
+            'payment_status' => $validated['payment_status'],
+            'delivery_charge' => $deliveryCharge,
+            'total_amount' => $subtotal + $deliveryCharge,
+        ]);
 
         return redirect()
             ->route('organization.orders.show', $order->id)
-            ->with('success', 'Order updated successfully.');
+            ->with('success', 'Order request review saved.');
     }
 }

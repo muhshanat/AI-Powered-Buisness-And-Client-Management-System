@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Organization;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
         $user = auth('organization')->user();
 
@@ -16,9 +15,16 @@ class DashboardController extends Controller
             ->wherePivot('is_active', true)
             ->firstOrFail();
 
+        $productCount = $organization->products()->count();
+        $orderCount = $organization->orders()->count();
+        $conversationCount = $organization->conversations()->count();
+
         return view('organization.dashboard', compact(
             'organization',
-            'user'
+            'user',
+            'productCount',
+            'orderCount',
+            'conversationCount'
         ));
     }
 }

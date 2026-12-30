@@ -30,9 +30,9 @@
         }
     </style>
 
-    @if(request()->routeIs('profile.edit'))
-        <link rel="stylesheet" href="{{ asset('css/admin-profile.css') }}?v=1">
-    @endif
+   @if(request()->routeIs('profile.edit', 'admin.profile.edit'))
+    <link rel="stylesheet" href="{{ asset('css/admin-profile.css') }}?v=2">
+@endif
 
     {{-- Apply saved theme before page rendering --}}
     <script>
@@ -425,8 +425,7 @@ document.addEventListener('click', function (event) {
                         <div class="profile-menu-divider"></div>
 
                         {{-- PROFILE --}}
-                        <a href="{{ route('profile.edit') }}" class="profile-menu-link">
-                            <svg class="profile-menu-icon">
+                <a href="{{ route('admin.profile.edit') }}" class="profile-menu-link">                            <svg class="profile-menu-icon">
                                 <use href="#icon-user"></use>
                             </svg>
                             <span>Profile</span>

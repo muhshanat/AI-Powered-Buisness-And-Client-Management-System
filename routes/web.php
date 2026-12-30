@@ -12,13 +12,11 @@ use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\MessengerWebhookController;
-use App\Http\Controllers\Organization\AppointmentController;
 use App\Http\Controllers\Organization\ConversationController;
 use App\Http\Controllers\Organization\DashboardController;
 use App\Http\Controllers\Organization\MessengerConnectionController;
 use App\Http\Controllers\Organization\OrderController;
 use App\Http\Controllers\Organization\ProductController;
-use App\Http\Controllers\Organization\ServiceController;
 use App\Http\Controllers\Organization\WebsiteConnectionController;
 use App\Http\Controllers\Organization\WhatsAppConnectionController;
 use App\Http\Controllers\ProfileController;
@@ -31,6 +29,8 @@ use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Organization\AIAssistantController;
+use App\Http\Controllers\Organization\OrganizationSettingsController;
+use App\Http\Controllers\Organization\OrganizationTwoFactorController;
 
 // Home
 Route::get('/', function () {
@@ -51,6 +51,24 @@ Route::middleware(['auth:organization', 'organization'])
     ->name('organization.')
     ->group(function () {
 
+
+
+
+Route::get('/two-factor/setup', [OrganizationTwoFactorController::class, 'setup'])
+    ->name('two-factor.setup');
+
+Route::post('/two-factor/enable', [OrganizationTwoFactorController::class, 'enable'])
+    ->name('two-factor.enable');
+
+Route::delete('/two-factor/disable', [OrganizationTwoFactorController::class, 'disable'])
+    ->name('two-factor.disable');
+
+Route::get('/two-factor/verify', [OrganizationTwoFactorController::class, 'showVerify'])
+    ->name('two-factor.verify');
+
+Route::post('/two-factor/verify', [OrganizationTwoFactorController::class, 'verify'])
+    ->name('two-factor.verify.submit');
+
         // Organization Dashboard
         Route::get('/dashboard', [
             DashboardController::class,
@@ -63,11 +81,7 @@ Route::middleware(['auth:organization', 'organization'])
             ProductController::class
         )->except(['show']);
 
-        // Service Management
-        Route::resource(
-            'services',
-            ServiceController::class
-        )->except(['show']);
+      
 
         // Order Management
         Route::resource(
@@ -75,11 +89,7 @@ Route::middleware(['auth:organization', 'organization'])
             OrderController::class
         )->only(['index', 'show', 'update']);
 
-        // Appointment Management
-        Route::resource(
-            'appointments',
-            AppointmentController::class
-        )->only(['index', 'show', 'update']);
+       
 
         // Conversation Management
         Route::resource(
@@ -182,6 +192,78 @@ Route::post('/ai-assistant/provider', [
     'saveProvider',
 ])->name('ai-assistant.provider.save');
 
+ Route::post('/ai-assistant/instructions', [
+                    AIAssistantController::class,
+                   'saveInstructions',
+                    ])->name('ai-assistant.instructions.save');
+
+                    // AI Assistant
+Route::get('/ai-assistant', [
+    AIAssistantController::class,
+    'index',
+])->name('ai-assistant.index');
+
+Route::post('/ai-assistant/provider', [
+    AIAssistantController::class,
+    'saveProvider',
+])->name('ai-assistant.provider.save');
+
+Route::post('/ai-assistant/instructions', [
+    AIAssistantController::class,
+    'saveInstructions',
+])->name('ai-assistant.instructions.save');
+
+Route::post('/ai-assistant/training-examples', [
+    AIAssistantController::class,
+    'storeTrainingExample',
+])->name('ai-assistant.training-examples.store');
+
+Route::delete('/ai-assistant/training-examples/{exampleId}', [
+    AIAssistantController::class,
+    'destroyTrainingExample',
+])->name('ai-assistant.training-examples.destroy');
+
+Route::post('/ai-assistant/knowledge-entries', [
+    AIAssistantController::class,
+    'storeKnowledgeEntry',
+])->name('ai-assistant.knowledge-entries.store');
+
+Route::post('/ai-assistant/test', [
+    AIAssistantController::class,
+    'testAssistant',
+])->name('ai-assistant.test');
+
+Route::delete('/ai-assistant/knowledge-entries/{entryId}', [
+    AIAssistantController::class,
+    'destroyKnowledgeEntry',
+])->name('ai-assistant.knowledge-entries.destroy');
+
+
+Route::get('/settings', [
+    OrganizationSettingsController::class,
+    'index',
+])->name('settings.index');
+
+Route::put('/settings/profile', [
+    OrganizationSettingsController::class,
+    'updateProfile',
+])->name('settings.profile.update');
+
+Route::put('/settings/owner', [
+    OrganizationSettingsController::class,
+    'updateOwner',
+])->name('settings.owner.update');
+
+Route::post('/settings/owner/photo', [
+    OrganizationSettingsController::class,
+    'updateOwnerPhoto',
+])->name('settings.owner.photo.update');
+
+Route::delete('/settings/owner/photo', [
+    OrganizationSettingsController::class,
+    'deleteOwnerPhoto',
+])->name('settings.owner.photo.delete');
+
     });
 
 // ======================================================
@@ -215,6 +297,20 @@ Route::post('/chat/{token}/reply', [
 // ======================================================
 // PROFILE ROUTES
 // ======================================================
+
+Route::middleware(['auth:superadmin', '2fa', 'superadmin'])->group(function () {
+
+    Route::get('/admin/profile', [
+        ProfileController::class,
+        'edit',
+    ])->name('admin.profile.edit');
+
+    Route::patch('/admin/profile', [
+        ProfileController::class,
+        'update',
+    ])->name('admin.profile.update');
+
+});
 
 Route::middleware('auth')->group(function () {
 
@@ -546,6 +642,7 @@ Route::prefix('admin')
                 ])->middleware('permission:organizations.view')
                     ->name('show');
 
+
             });
 
         // ==================================================
@@ -700,6 +797,9 @@ Route::get('/privacy-policy', function () {
 
 Route::get('/webhooks/messenger', [MessengerWebhookController::class, 'verify']);
 Route::post('/webhooks/messenger', [MessengerWebhookController::class, 'receive']);
+
+Route::view('/register-organization', 'auth.organization-register')
+    ->name('organization.register');
 
 // Authentication Routes
 require __DIR__.'/auth.php';

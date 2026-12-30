@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\MessengerConnection;
+use App\Services\AI\AIAssistantService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use App\Services\AI\AIAssistantService;
 
 class MessengerWebhookController extends Controller
 {
@@ -20,8 +20,8 @@ class MessengerWebhookController extends Controller
         $challenge = $request->query('hub_challenge');
 
         if (
-            $mode === 'subscribe' &&
-            $token === config('services.messenger.verify_token')
+            $mode === 'subscribe'
+            && $token === config('services.messenger.verify_token')
         ) {
             return response($challenge, 200);
         }
@@ -43,9 +43,7 @@ class MessengerWebhookController extends Controller
 
         foreach ($payload['entry'] ?? [] as $entry) {
             foreach ($entry['messaging'] ?? [] as $event) {
-
-                // Ignore messages sent by the Page itself.
-                if (!empty($event['message']['is_echo'])) {
+                if (! empty($event['message']['is_echo'])) {
                     continue;
                 }
 
@@ -53,17 +51,16 @@ class MessengerWebhookController extends Controller
                 $senderId = $event['sender']['id'] ?? null;
                 $messageText = $event['message']['text'] ?? null;
 
-                // Process incoming text messages only.
-                if (!$pageId || !$senderId || !$messageText) {
+                if (! $pageId || ! $senderId || ! $messageText) {
                     continue;
                 }
 
-                // Identify the organization using its connected Page ID.
-                $connection = MessengerConnection::where('page_id', $pageId)
+                $connection = MessengerConnection::query()
+                    ->where('page_id', $pageId)
                     ->where('is_connected', true)
                     ->first();
 
-                if (!$connection) {
+                if (! $connection) {
                     Log::warning('Messenger Page connection not found', [
                         'page_id' => $pageId,
                     ]);
@@ -71,15 +68,14 @@ class MessengerWebhookController extends Controller
                     continue;
                 }
 
-                // Default name if Facebook does not return profile details.
                 $customerName = 'Facebook Customer';
+                $customerAvatarUrl = null;
 
-                // Fetch the customer's Facebook profile.
                 try {
                     $profileResponse = Http::timeout(5)->get(
                         "https://graph.facebook.com/v27.0/{$senderId}",
                         [
-                            'fields' => 'first_name,last_name',
+                            'fields' => 'first_name,last_name,profile_pic',
                             'access_token' => $connection->access_token,
                         ]
                     );
@@ -88,13 +84,16 @@ class MessengerWebhookController extends Controller
                         $profile = $profileResponse->json();
 
                         $fullName = trim(
-                            ($profile['first_name'] ?? '') . ' ' .
-                            ($profile['last_name'] ?? '')
+                            ($profile['first_name'] ?? '')
+                            . ' '
+                            . ($profile['last_name'] ?? '')
                         );
 
                         if ($fullName !== '') {
                             $customerName = $fullName;
                         }
+
+                        $customerAvatarUrl = $profile['profile_pic'] ?? null;
                     } else {
                         Log::warning(
                             'Could not fetch Messenger customer profile',
@@ -104,20 +103,19 @@ class MessengerWebhookController extends Controller
                             ]
                         );
                     }
-
                 } catch (\Throwable $e) {
                     Log::warning('Messenger profile request failed', [
                         'error' => $e->getMessage(),
                     ]);
                 }
 
-                // Save the conversation and incoming message.
                 $conversation = DB::transaction(function () use (
                     $connection,
                     $senderId,
                     $messageText,
                     $event,
-                    $customerName
+                    $customerName,
+                    $customerAvatarUrl
                 ) {
                     $messageTime = isset($event['timestamp'])
                         ? now()->setTimestamp(
@@ -125,50 +123,55 @@ class MessengerWebhookController extends Controller
                         )
                         : now();
 
-                    // Find the customer's existing conversation.
                     $conversation = Conversation::withTrashed()
-                        ->where(
-                            'organization_id',
-                            $connection->organization_id
-                        )
+                        ->where('organization_id', $connection->organization_id)
                         ->where('channel', 'facebook')
                         ->where('messenger_sender_id', $senderId)
                         ->first();
 
-                    // Restore if previously deleted.
                     if ($conversation && $conversation->trashed()) {
                         $conversation->restore();
                     }
 
-                    // Create a new conversation if necessary.
-                    if (!$conversation) {
+                    if (! $conversation) {
                         $conversation = Conversation::create([
                             'organization_id' => $connection->organization_id,
                             'public_token' => Str::random(64),
                             'customer_name' => $customerName,
+                            'customer_avatar_url' => $customerAvatarUrl,
                             'messenger_sender_id' => $senderId,
                             'subject' => 'Facebook Messenger',
                             'channel' => 'facebook',
                             'status' => 'open',
                             'last_message_at' => $messageTime,
                         ]);
-                    } elseif (
-                        $conversation->customer_name === 'Facebook Customer'
-                        && $customerName !== 'Facebook Customer'
-                    ) {
-                        // Update the name of an existing customer.
-                        $conversation->update([
-                            'customer_name' => $customerName,
-                        ]);
+                    } else {
+                        $updates = [];
+
+                        if (
+                            $conversation->customer_name === 'Facebook Customer'
+                            && $customerName !== 'Facebook Customer'
+                        ) {
+                            $updates['customer_name'] = $customerName;
+                        }
+
+                        if (
+                            $customerAvatarUrl
+                            && $conversation->customer_avatar_url !== $customerAvatarUrl
+                        ) {
+                            $updates['customer_avatar_url'] = $customerAvatarUrl;
+                        }
+
+                        if ($updates) {
+                            $conversation->update($updates);
+                        }
                     }
 
-                    // Save the incoming customer message.
                     $conversation->messages()->create([
                         'sender_type' => 'customer',
                         'message' => $messageText,
                     ]);
 
-                    // Update the latest message time.
                     $conversation->update([
                         'last_message_at' => $messageTime,
                     ]);
@@ -176,24 +179,52 @@ class MessengerWebhookController extends Controller
                     return $conversation;
                 });
 
-                // Generate an AI reply only for open conversations.
-                if ($conversation->status === 'open') {
-                    try {
-                        $aiReply = $aiAssistant->chat(
-                            $conversation->organization_id,
-                            $messageText
-                        );
+                if ($conversation->status !== 'open') {
+                    continue;
+                }
 
-                        Log::info('AI Messenger reply generated', [
-                            'conversation_id' => $conversation->id,
-                        ]);
+                try {
+                    $aiReply = $aiAssistant->chat(
+                        $conversation->organization_id,
+                        $messageText,
+                        $conversation
+                    );
 
-                    } catch (\Throwable $e) {
-                        Log::error('AI Messenger reply failed', [
-                            'conversation_id' => $conversation->id,
-                            'error' => $e->getMessage(),
-                        ]);
-                    }
+                    $sendResponse = Http::timeout(15)->post(
+                        'https://graph.facebook.com/v27.0/'
+                            . $connection->page_id
+                            . '/messages?access_token='
+                            . urlencode($connection->access_token),
+                        [
+                            'recipient' => [
+                                'id' => $senderId,
+                            ],
+                            'messaging_type' => 'RESPONSE',
+                            'message' => [
+                                'text' => $aiReply,
+                            ],
+                        ]
+                    );
+
+                    $sendResponse->throw();
+
+                    $conversation->messages()->create([
+                        'sender_type' => 'organization',
+                        'message' => $aiReply,
+                    ]);
+
+                    $conversation->update([
+                        'last_message_at' => now(),
+                    ]);
+
+                    Log::info('AI Messenger reply sent', [
+                        'conversation_id' => $conversation->id,
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::error('AI Messenger reply failed', [
+                        'conversation_id' => $conversation->id,
+                        'error' => $e->getMessage(),
+                    ]);
                 }
             }
         }

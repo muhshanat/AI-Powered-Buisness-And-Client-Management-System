@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,18 +24,17 @@
             min-height: 100vh;
         }
 
-        /* Sidebar */
         .org-sidebar {
-            width: 250px;
-            background: #ffffff;
-            border-right: 1px solid #d5e0ec;
-            padding: 25px 16px;
             position: fixed;
             top: 0;
             bottom: 0;
             left: 0;
-            overflow-y: auto;
             z-index: 10;
+            width: 250px;
+            overflow-y: auto;
+            padding: 25px 16px;
+            background: #fff;
+            border-right: 1px solid #d5e0ec;
         }
 
         .org-brand {
@@ -44,9 +42,9 @@
             align-items: center;
             gap: 5px;
             padding: 0 12px 28px;
+            color: #173b60;
             font-size: 21px;
             font-weight: 700;
-            color: #173b60;
         }
 
         .org-brand span {
@@ -54,24 +52,24 @@
         }
 
         .org-nav-label {
+            padding: 15px 12px 8px;
+            color: #8498ad;
             font-size: 10px;
             font-weight: 700;
-            color: #8498ad;
             letter-spacing: 1px;
-            padding: 15px 12px 8px;
         }
 
         .org-nav a {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px;
             margin-bottom: 5px;
+            padding: 12px;
+            border-radius: 8px;
             color: #405b78;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
-            border-radius: 8px;
             transition: 0.2s;
         }
 
@@ -91,69 +89,69 @@
             flex-shrink: 0;
         }
 
-        /* Main Area */
         .org-main {
-            margin-left: 250px;
             width: calc(100% - 250px);
             min-width: 0;
+            margin-left: 250px;
         }
 
-        /* Topbar */
         .org-topbar {
-            height: 70px;
-            background: #ffffff;
-            border-bottom: 1px solid #d5e0ec;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            height: 70px;
             padding: 0 30px;
+            background: #fff;
+            border-bottom: 1px solid #d5e0ec;
         }
 
         .org-topbar h2 {
-            font-size: 18px;
             color: #153b60;
+            font-size: 18px;
         }
 
         .org-user {
             display: flex;
             align-items: center;
             gap: 12px;
+            color: #173b60;
             font-size: 13px;
             font-weight: 600;
-            color: #173b60;
         }
 
         .org-user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #e1effc;
-            color: #2675bd;
             display: flex;
             align-items: center;
             justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            overflow: hidden;
+            border-radius: 50%;
+            background: #e1effc;
+            color: #2675bd;
             font-weight: 700;
+            object-fit: cover;
         }
 
-        /* Content */
         .org-content {
-            padding: 30px;
             min-height: calc(100vh - 70px);
+            padding: 30px;
         }
 
         .org-page-heading {
             margin-bottom: 25px;
-            background: #f8fbff;
+            padding: 30px;
             border: 1px solid #d5e3f1;
             border-left: 4px solid #3287d8;
             border-radius: 13px;
-            padding: 30px;
+            background: #f8fbff;
         }
 
         .org-page-heading h1 {
-            font-size: 24px;
-            color: #153b60;
             margin-bottom: 9px;
+            color: #153b60;
+            font-size: 24px;
         }
 
         .org-page-heading p {
@@ -162,10 +160,10 @@
         }
 
         .org-card {
-            background: #ffffff;
+            padding: 25px;
             border: 1px solid #cbdbea;
             border-radius: 13px;
-            padding: 25px;
+            background: #fff;
             box-shadow: 0 4px 12px rgba(30, 65, 100, 0.07);
         }
 
@@ -175,19 +173,19 @@
         }
 
         .org-logout {
-            width: 100%;
-            background: transparent;
-            border: none;
-            text-align: left;
             display: flex;
             align-items: center;
             gap: 12px;
+            width: 100%;
             padding: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
             color: #d94e55;
             font-size: 13px;
             font-weight: 600;
+            text-align: left;
             cursor: pointer;
-            border-radius: 8px;
         }
 
         .org-logout:hover {
@@ -200,8 +198,8 @@
             }
 
             .org-main {
-                margin-left: 210px;
                 width: calc(100% - 210px);
+                margin-left: 210px;
             }
 
             .org-content {
@@ -216,9 +214,9 @@
             }
 
             .org-brand {
-                font-size: 0;
                 justify-content: center;
                 padding: 0 0 25px;
+                font-size: 0;
             }
 
             .org-brand span {
@@ -238,8 +236,8 @@
             }
 
             .org-main {
-                margin-left: 65px;
                 width: calc(100% - 65px);
+                margin-left: 65px;
             }
 
             .org-topbar {
@@ -256,17 +254,13 @@
 </head>
 
 <body>
-
 <div class="org-layout">
-
     <aside class="org-sidebar">
-
         <div class="org-brand">
             Tanova<span>Flow</span>
         </div>
 
         <nav class="org-nav">
-
             <div class="org-nav-label">WORKSPACE</div>
 
             <a href="{{ route('organization.dashboard') }}"
@@ -277,41 +271,27 @@
 
             <div class="org-nav-label">BUSINESS MANAGEMENT</div>
 
-            <a href="#"><span>♙</span><span>Staff Management</span></a>
-           
+            
 
             <a href="{{ route('organization.website-connection.index') }}"
-   class="{{ request()->routeIs('organization.website-connection.*') || request()->routeIs('organization.products.*') ? 'active' : '' }}">
-    <span>▣</span>
-    <span>Products</span>
-</a>
+               class="{{ request()->routeIs('organization.website-connection.*') || request()->routeIs('organization.products.*') ? 'active' : '' }}">
+                <span>▣</span>
+                <span>Website-Connection</span>
+            </a>
 
-            <a href="{{ route('organization.services.index') }}"
-   class="{{ request()->routeIs('organization.services.*') ? 'active' : '' }}">
-    <span>◇</span>
-    <span>Services</span>
-</a>
-
-<a href="{{ route('organization.orders.index') }}"
-   class="{{ request()->routeIs('organization.orders.*') ? 'active' : '' }}">
-    <span>🛒</span>
-    <span>Orders</span>
-</a>
-            
-<a href="{{ route('organization.appointments.index') }}"
-   class="{{ request()->routeIs('organization.appointments.*') ? 'active' : '' }}">
-    <span>▦</span>
-    <span>Appointments</span>
-</a>
-            
+            <a href="{{ route('organization.orders.index') }}"
+               class="{{ request()->routeIs('organization.orders.*') ? 'active' : '' }}">
+                <span>🛒</span>
+                <span>Order Request</span>
+            </a>
 
             <div class="org-nav-label">COMMUNICATION</div>
 
             <a href="{{ route('organization.conversations.index') }}"
-   class="{{ request()->routeIs('organization.conversations.*') ? 'active' : '' }}">
-    <span>✉</span>
-    <span>Conversations</span>
-</a>
+               class="{{ request()->routeIs('organization.conversations.*') ? 'active' : '' }}">
+                <span>✉</span>
+                <span>Conversations</span>
+            </a>
 
             <a href="{{ route('organization.social-media.index') }}"
                class="{{ request()->routeIs('organization.social-media.*') ? 'active' : '' }}">
@@ -319,17 +299,19 @@
                 <span>Social Media</span>
             </a>
 
-<a href="{{ route('organization.ai-assistant.index') }}"
-   class="{{ request()->routeIs('organization.ai-assistant.*') ? 'active' : '' }}">
-    <span>✧</span>
-    <span>AI Assistant</span>
-</a>
-
+            <a href="{{ route('organization.ai-assistant.index') }}"
+               class="{{ request()->routeIs('organization.ai-assistant.*') ? 'active' : '' }}">
+                <span>✧</span>
+                <span>AI Assistant</span>
+            </a>
 
             <div class="org-nav-label">SETTINGS</div>
 
-            <a href="#"><span>⚙</span><span>Organization Settings</span></a>
-
+            <a href="{{ route('organization.settings.index') }}"
+               class="{{ request()->routeIs('organization.settings.*') ? 'active' : '' }}">
+                <span>⚙</span>
+                <span>Organization Settings</span>
+            </a>
         </nav>
 
         <div style="margin-top:25px; border-top:1px solid #dce5ef; padding-top:15px;">
@@ -341,42 +323,51 @@
                 </button>
             </form>
         </div>
-
     </aside>
 
     <main class="org-main">
-
         <header class="org-topbar">
-
             <h2>@yield('heading', 'Dashboard')</h2>
 
-            <div class="org-user">
+            @php
+                $headerUser = auth('organization')->user();
+            @endphp
 
-                <div class="org-user-avatar">
-                    {{ strtoupper(substr(auth('organization')->user()->name, 0, 1)) }}
-                </div>
+            <div class="org-user">
+                @if($headerUser->profile_photo_path)
+                    <img
+                        class="org-user-avatar"
+                        src="{{ asset('storage/' . $headerUser->profile_photo_path) }}"
+                        alt="{{ $headerUser->name }}"
+                    >
+                @elseif($headerUser->google_avatar)
+                    <img
+                        class="org-user-avatar"
+                        src="{{ $headerUser->google_avatar }}"
+                        alt="{{ $headerUser->name }}"
+                    >
+                @else
+                    <div class="org-user-avatar">
+                        {{ strtoupper(substr($headerUser->name ?: 'O', 0, 1)) }}
+                    </div>
+                @endif
 
                 <div>
-                    {{ auth('organization')->user()->name }}
+                    {{ $headerUser->name }}
 
                     <div style="font-size:11px; color:#71869d; font-weight:400;">
                         Organization Workspace
                     </div>
                 </div>
-
             </div>
-
         </header>
 
         <section class="org-content">
             @yield('content')
         </section>
-
     </main>
-
 </div>
 
 @stack('scripts')
-
 </body>
 </html>

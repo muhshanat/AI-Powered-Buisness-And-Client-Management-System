@@ -12,6 +12,11 @@ class OrganizationAISetting extends Model
     protected $fillable = [
         'organization_id',
         'provider',
+        'provider_mode',
+        'assistant_name',
+        'welcome_message',
+        'instructions',
+        'response_language',
     ];
 
     public function organization(): BelongsTo

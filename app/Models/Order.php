@@ -13,6 +13,8 @@ class Order extends Model
 
     protected $fillable = [
         'organization_id',
+        'source',
+        'conversation_id',
         'order_number',
         'customer_name',
         'customer_email',
@@ -36,13 +38,16 @@ class Order extends Model
         ];
     }
 
-    // Order belongs to an organization
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
-    // Order contains multiple items
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(Conversation::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);

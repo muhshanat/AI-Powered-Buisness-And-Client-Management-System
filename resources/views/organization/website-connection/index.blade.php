@@ -1,8 +1,8 @@
 
 @extends('organization.layouts.app')
 
-@section('title', 'Products')
-@section('heading', 'Products')
+@section('title', 'Website Connection')
+@section('heading', 'Website-Connection')
 
 @push('styles')
 <style>
@@ -296,7 +296,7 @@
 
     <div class="connection-card-header">
         <div>
-            <h2>Website API Configuration</h2>
+            <h2>API Configuration</h2>
             <p>Enter your website API credentials below.</p>
         </div>
 

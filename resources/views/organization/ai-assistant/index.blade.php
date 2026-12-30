@@ -1,4 +1,3 @@
-
 @extends('organization.layouts.app')
 
 @section('title', 'AI Assistant')
@@ -11,66 +10,48 @@
         width: 100%;
     }
 
-    .trainer-header {
-    display: block;
-    width: 100%;
-    margin-bottom: 22px;
-}
-
-    .trainer-header h2 {
-        font-size: 23px;
-        color: #153b60;
-        margin-bottom: 6px;
-    }
-
-    .trainer-header p {
-        font-size: 12px;
-        color: #8092a6;
-    }
-
-    /* ORIGINAL THREE-COLUMN LAYOUT - RESTORED */
     .trainer-layout {
-    display: grid;
-    width: 100%;
-    grid-template-columns: 190px minmax(0, 1fr) 245px;
-    gap: 16px;
-    align-items: start;
-    box-sizing: border-box;
-}
+        display: grid;
+        width: 100%;
+        grid-template-columns: 190px minmax(0, 1fr) 245px;
+        gap: 16px;
+        align-items: start;
+        box-sizing: border-box;
+    }
 
     .trainer-menu,
     .trainer-main,
     .trainer-side {
-        background: white;
+        background: #fff;
         border: 1px solid #e1e8f0;
         border-radius: 12px;
+        box-sizing: border-box;
     }
 
-    /* LEFT PANEL - ORIGINAL */
     .trainer-menu {
         padding: 14px 10px;
     }
 
     .menu-heading {
-        font-size: 10px;
-        color: #9aa9b8;
-        font-weight: 700;
         padding: 8px 10px;
-        text-transform: uppercase;
+        color: #9aa9b8;
+        font-size: 10px;
+        font-weight: 700;
         letter-spacing: .7px;
+        text-transform: uppercase;
     }
 
     .trainer-menu button {
         width: 100%;
-        border: none;
-        background: transparent;
-        padding: 11px 10px;
-        border-radius: 7px;
-        text-align: left;
-        color: #62778c;
-        font-size: 12px;
-        cursor: pointer;
         margin-bottom: 3px;
+        padding: 11px 10px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #62778c;
+        cursor: pointer;
+        font-size: 12px;
+        text-align: left;
     }
 
     .trainer-menu button:hover,
@@ -80,25 +61,9 @@
         font-weight: 700;
     }
 
-    /* MIDDLE PANEL - ONLY PANEL SIZE/SCROLL CHANGED */
     .trainer-main {
-    padding: 22px;
-    min-width: 0;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    overflow: visible;
-    box-sizing: border-box;
-}
-
-    .trainer-main::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    .trainer-main::-webkit-scrollbar-thumb {
-        background: #dce5ee;
-        border-radius: 10px;
+        min-width: 0;
+        padding: 22px;
     }
 
     .trainer-title {
@@ -107,27 +72,29 @@
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
+        margin-bottom: 20px;
         padding-bottom: 18px;
         border-bottom: 1px solid #edf1f5;
-        margin-bottom: 20px;
     }
 
     .trainer-title h3 {
-        font-size: 17px;
-        color: #153b60;
         margin-bottom: 5px;
+        color: #153b60;
+        font-size: 17px;
     }
 
-    .trainer-title p {
-        font-size: 11px;
+    .trainer-title p,
+    .trainer-section > p {
         color: #8394a7;
+        font-size: 11px;
+        line-height: 1.6;
     }
 
     .live-label {
-        background: #e8f8ef;
-        color: #21834d;
         padding: 7px 11px;
         border-radius: 20px;
+        background: #e8f8ef;
+        color: #21834d;
         font-size: 10px;
         font-weight: 700;
     }
@@ -136,7 +103,6 @@
         display: none;
         width: 100%;
         min-width: 0;
-        box-sizing: border-box;
     }
 
     .trainer-panel.active {
@@ -148,16 +114,14 @@
     }
 
     .trainer-section h4 {
+        margin-bottom: 7px;
         color: #294d70;
         font-size: 13px;
-        margin-bottom: 7px;
     }
 
     .trainer-section > p {
-        color: #8798aa;
-        font-size: 11px;
-        line-height: 1.6;
         margin-bottom: 13px;
+        color: #8798aa;
     }
 
     .trainer-field {
@@ -166,31 +130,25 @@
 
     .trainer-field label {
         display: block;
+        margin-bottom: 7px;
         color: #405b75;
         font-size: 11px;
         font-weight: 700;
-        margin-bottom: 7px;
     }
 
     .trainer-field input,
     .trainer-field select,
-    .trainer-field textarea {
+    .trainer-field textarea,
+    .provider-select {
         width: 100%;
         max-width: 100%;
         padding: 11px 12px;
         border: 1px solid #dce5ee;
         border-radius: 7px;
-        font-size: 12px;
-        color: #34495e;
-        outline: none;
         background: #fff;
         box-sizing: border-box;
-    }
-
-    .trainer-field input:focus,
-    .trainer-field select:focus,
-    .trainer-field textarea:focus {
-        border-color: #287bd1;
+        color: #34495e;
+        font-size: 12px;
     }
 
     .trainer-field textarea {
@@ -200,14 +158,14 @@
     }
 
     .trainer-button {
-        border: none;
-        background: #287bd1;
-        color: white;
         padding: 10px 16px;
+        border: 0;
         border-radius: 7px;
+        background: #287bd1;
+        color: #fff;
+        cursor: pointer;
         font-size: 11px;
         font-weight: 700;
-        cursor: pointer;
     }
 
     .trainer-button:hover {
@@ -219,33 +177,29 @@
         color: #2871b6;
     }
 
-    .trainer-button.secondary:hover {
-        background: #dceafa;
-    }
-
     .training-example {
         width: 100%;
+        margin-bottom: 12px;
+        padding: 15px;
         border: 1px solid #e2eaf2;
         border-radius: 9px;
-        padding: 15px;
-        margin-bottom: 12px;
         background: #fbfdff;
         box-sizing: border-box;
     }
 
     .training-example label {
         display: block;
-        font-size: 10px;
-        color: #8798aa;
-        font-weight: 700;
         margin-bottom: 7px;
+        color: #8798aa;
+        font-size: 10px;
+        font-weight: 700;
     }
 
     .training-example p {
-        font-size: 12px;
-        color: #405b75;
-        line-height: 1.6;
         margin-bottom: 12px;
+        color: #405b75;
+        font-size: 12px;
+        line-height: 1.6;
         overflow-wrap: anywhere;
     }
 
@@ -253,112 +207,31 @@
         margin-bottom: 0;
     }
 
-    /* RIGHT PANEL - ORIGINAL */
-    .trainer-side {
-        padding: 16px;
-    }
-
-    .readiness {
-        text-align: center;
-        padding: 12px 0 20px;
-        border-bottom: 1px solid #edf1f5;
-    }
-
-    .readiness-circle {
-        width: 86px;
-        height: 86px;
-        border-radius: 50%;
-        border: 7px solid #dceafa;
-        border-top-color: #287bd1;
-        border-right-color: #287bd1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 10px;
-        color: #216cb1;
-        font-size: 19px;
-        font-weight: 700;
-    }
-
-    .readiness p {
-        color: #8294a8;
-        font-size: 10px;
-    }
-
-    .side-heading {
-        font-size: 10px;
-        font-weight: 700;
-        color: #8a9bad;
-        letter-spacing: .6px;
-        margin: 17px 0 10px;
-    }
-
-    .side-item {
-        padding: 12px 0;
-        border-bottom: 1px solid #edf1f5;
-    }
-
-    .side-item:last-child {
-        border-bottom: none;
-    }
-
-    .side-item strong {
-        display: block;
-        font-size: 11px;
-        color: #36536f;
-        margin-bottom: 5px;
-    }
-
-    .side-item span {
-        font-size: 10px;
-        color: #8a9bad;
-    }
-
-    .status-pill {
-        display: inline-block;
-        background: #e8f8ef;
-        color: #21834d !important;
-        padding: 4px 8px;
-        border-radius: 20px;
-        font-size: 9px !important;
-        font-weight: 700;
-    }
-
-    /* PROVIDER STYLES */
     .provider-box {
-        background: #f4f8fd;
-        border: 1px solid #dce9f7;
-        padding: 16px;
-        border-radius: 9px;
         margin-bottom: 18px;
-        box-sizing: border-box;
+        padding: 16px;
+        border: 1px solid #dce9f7;
+        border-radius: 9px;
+        background: #f4f8fd;
     }
 
     .provider-box h4 {
+        margin-bottom: 7px;
         color: #245b91;
         font-size: 13px;
-        margin-bottom: 7px;
     }
 
     .provider-box p {
-        font-size: 11px;
-        color: #748ba2;
-        line-height: 1.6;
         margin-bottom: 13px;
+        color: #748ba2;
+        font-size: 11px;
+        line-height: 1.6;
     }
 
     .provider-select {
-        width: 100%;
-        max-width: 100%;
-        padding: 12px;
-        border: 1px solid #cfdeed;
-        border-radius: 7px;
-        background: white;
+        border-color: #cfdeed;
         color: #294d70;
-        font-size: 12px;
         font-weight: 600;
-        outline: none;
-        box-sizing: border-box;
     }
 
     .mode-options {
@@ -369,12 +242,12 @@
     }
 
     .mode-option {
-        border: 1px solid #dce5ee;
         padding: 12px;
+        border: 1px solid #dce5ee;
         border-radius: 8px;
+        color: #526b83;
         cursor: pointer;
         font-size: 11px;
-        color: #526b83;
     }
 
     .mode-option input {
@@ -390,25 +263,24 @@
         display: flex;
         align-items: center;
         gap: 10px;
+        margin-bottom: 8px;
         padding: 11px;
         border: 1px solid #e4ebf2;
         border-radius: 8px;
-        margin-bottom: 8px;
-        box-sizing: border-box;
     }
 
     .provider-icon {
-        width: 32px;
-        height: 32px;
-        flex-shrink: 0;
         display: flex;
+        flex-shrink: 0;
         align-items: center;
         justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
         background: #eaf3fc;
         color: #287bd1;
-        border-radius: 8px;
-        font-weight: 700;
         font-size: 13px;
+        font-weight: 700;
     }
 
     .provider-info {
@@ -418,9 +290,9 @@
 
     .provider-info strong {
         display: block;
+        margin-bottom: 4px;
         color: #36536f;
         font-size: 11px;
-        margin-bottom: 4px;
     }
 
     .provider-info span {
@@ -429,35 +301,167 @@
     }
 
     .priority-number {
-        flex-shrink: 0;
-        background: #edf3f9;
-        color: #55718e;
-        border-radius: 50%;
-        width: 22px;
-        height: 22px;
         display: flex;
+        flex-shrink: 0;
         align-items: center;
         justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #edf3f9;
+        color: #55718e;
         font-size: 10px;
         font-weight: 700;
     }
 
     .ui-notice {
+        margin-top: 14px;
         padding: 11px;
-        background: #fff8e8;
         border: 1px solid #f4e2b8;
         border-radius: 8px;
+        background: #fff8e8;
         color: #98752d;
         font-size: 10px;
         line-height: 1.6;
-        margin-top: 14px;
-        box-sizing: border-box;
     }
 
-    /* ORIGINAL RESPONSIVE LAYOUT */
-    @media(max-width: 1150px) {
+    #panel-providers .ui-notice + .trainer-field {
+        margin-top: 18px;
+    }
+
+    .trainer-side {
+        padding: 16px;
+    }
+
+    .readiness {
+        padding: 12px 0 20px;
+        border-bottom: 1px solid #edf1f5;
+        text-align: center;
+    }
+
+    .readiness-circle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 86px;
+        height: 86px;
+        margin: 0 auto 10px;
+        border: 7px solid #dceafa;
+        border-top-color: #287bd1;
+        border-right-color: #287bd1;
+        border-radius: 50%;
+        color: #216cb1;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .readiness p {
+        color: #8294a8;
+        font-size: 10px;
+    }
+
+    .side-heading {
+        margin: 17px 0 10px;
+        color: #8a9bad;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .6px;
+    }
+
+    .side-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .side-item:last-child {
+        border-bottom: 0;
+    }
+
+    .side-item strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #36536f;
+        font-size: 11px;
+    }
+
+    .side-item span {
+        color: #8a9bad;
+        font-size: 10px;
+    }
+
+    .status-pill {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 20px;
+        background: #e8f8ef;
+        color: #21834d !important;
+        font-size: 9px !important;
+        font-weight: 700;
+    }
+
+    .ai-test-response p {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+
+    .ai-test-response a {
+        color: #1769aa;
+        text-decoration: underline;
+    }
+
+    .readiness-circle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 86px;
+    height: 86px;
+    margin: 0 auto 10px;
+    border: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        #287bd1 var(--readiness),
+        #dceafa var(--readiness)
+    );
+    color: #216cb1;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.readiness-circle::before {
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: #fff;
+    content: "";
+}
+
+.readiness-circle span {
+    position: relative;
+    z-index: 1;
+}
+
+#panel-instructions > .trainer-section:first-child > h4,
+#panel-instructions > .trainer-section:first-child > p,
+#panel-examples > .trainer-section:first-child > h4,
+#panel-examples > .trainer-section:first-child > p,
+#panel-knowledge > .trainer-section:first-child > h4,
+#panel-knowledge > .trainer-section:first-child > p,
+#panel-products > .trainer-section:first-child > h4,
+#panel-products > .trainer-section:first-child > p,
+#panel-providers > .trainer-section:first-child > h4,
+#panel-providers > .trainer-section:first-child > p,
+#panel-trainer > .trainer-section:first-child > h4,
+#panel-trainer > .trainer-section:first-child > p,
+#panel-test > .trainer-section:first-child > h4,
+#panel-test > .trainer-section:first-child > p {
+    display: none;
+}
+
+    @media (max-width: 650px) {
         .trainer-layout {
-            grid-template-columns: 170px minmax(0, 1fr);
+            grid-template-columns: 150px minmax(0, 1fr);
         }
 
         .trainer-side {
@@ -465,7 +469,7 @@
         }
     }
 
-    @media(max-width: 750px) {
+    @media (max-width: 480px) {
         .trainer-layout {
             grid-template-columns: 1fr;
         }
@@ -483,430 +487,472 @@
             grid-column: 1 / -1;
         }
 
-        .trainer-main {
-            height: 720px;
-            min-height: 720px;
-            max-height: 720px;
+        .mode-options {
+            grid-template-columns: 1fr;
         }
     }
 </style>
 @endpush
 
 @section('content')
-
 <div class="trainer-page">
+    <div class="trainer-layout">
 
-    <div class="trainer-header">
+        <div class="trainer-menu">
+            <div class="menu-heading">AI MANAGEMENT</div>
 
-        <div class="trainer-layout">
+            <button type="button" class="active" data-panel="trainer">✧ &nbsp; AI Trainer</button>
+            <button type="button" data-panel="instructions">⚙ &nbsp; Instructions</button>
+            <button type="button" data-panel="examples">◈ &nbsp; Q&amp;A Training</button>
+            <button type="button" data-panel="knowledge">▤ &nbsp; Knowledgebase</button>
+            <button type="button" data-panel="products">▣ &nbsp; Product Knowledge</button>
+            <button type="button" data-panel="providers">✦ &nbsp; AI Providers</button>
+            <button type="button" data-panel="test">⌕ &nbsp; Test AI</button>
+        </div>
 
-            {{-- LEFT MENU --}}
-            <div class="trainer-menu">
-
-                <div class="menu-heading">AI MANAGEMENT</div>
-
-                <button type="button" class="active" data-panel="trainer">
-                    ✧ &nbsp; AI Trainer
-                </button>
-
-                <button type="button" data-panel="instructions">
-                    ⚙ &nbsp; Instructions
-                </button>
-
-                <button type="button" data-panel="examples">
-                    ◈ &nbsp; Q&A Training
-                </button>
-
-                <button type="button" data-panel="knowledge">
-                    ▤ &nbsp; Knowledgebase
-                </button>
-
-                <button type="button" data-panel="products">
-                    ▣ &nbsp; Product Knowledge
-                </button>
-
-                <button type="button" data-panel="providers">
-                    ✦ &nbsp; AI Providers
-                </button>
-
-                <button type="button" data-panel="test">
-                    ⌕ &nbsp; Test AI
-                </button>
-
+        <div class="trainer-main">
+            <div class="trainer-title">
+                <div>
+                    <h3 id="panel-heading">AI Trainer</h3>
+                    <p id="panel-description">Teach your AI assistant how to communicate with customers.</p>
+                </div>
+                <span class="live-label">● AI ENGINE CONNECTED</span>
             </div>
 
-            {{-- MIDDLE CONTENT --}}
-            <div class="trainer-main">
-
-                <div class="trainer-title">
-                    <div>
-                        <h3 id="panel-heading">AI Trainer</h3>
-                        <p id="panel-description">
-                            Teach your AI assistant how to communicate with customers.
-                        </p>
-                    </div>
-
-                    <span class="live-label">● AI ENGINE CONNECTED</span>
+            <div class="trainer-panel active" id="panel-trainer">
+                <div class="trainer-section">
+                    <h4>Welcome to AI Trainer</h4>
+                    <p>
+                        Customize how your AI assistant interacts with customers.
+                        Add instructions, teach it common questions and test its responses.
+                    </p>
                 </div>
 
-                {{-- AI TRAINER --}}
-                <div class="trainer-panel active" id="panel-trainer">
+                <div class="provider-box">
+                    <h4>✦ Choose your AI Agent</h4>
+                    <p>Select which AI provider should power your customer assistant.</p>
 
-                    <div class="trainer-section">
-                        <h4>Welcome to AI Trainer</h4>
-                        <p>
-                            Customize how your AI assistant interacts with customers.
-                            Add instructions, teach it common questions and test its responses.
-                        </p>
-                    </div>
+                    <form action="{{ route('organization.ai-assistant.provider.save') }}" method="POST">
+                        @csrf
 
-                    <div class="provider-box">
-                        <h4>✦ Choose your AI Agent</h4>
-                        <p>Select which AI provider should power your customer assistant.</p>
+                        <input type="hidden"
+                               name="provider_mode"
+                               value="{{ $selectedProviderMode }}">
 
-                        <select class="provider-select" id="main-provider">
-                            <option value="gemini">Google Gemini</option>
-                            <option value="groq">Groq</option>
-                           
+                               <input type="hidden" name="return_panel" value="trainer">
+
+                        <select class="provider-select" id="main-provider" name="provider">
+                            <option value="gemini" {{ $selectedProvider === 'gemini' ? 'selected' : '' }}>
+                                Google Gemini
+                            </option>
+                            <option value="groq" {{ $selectedProvider === 'groq' ? 'selected' : '' }}>
+                                Groq
+                            </option>
                         </select>
 
-                        <div class="ui-notice">
-                            Provider selection is a visual preview. API connections and automatic
-                            provider switching will be implemented later.
-                        </div>
-                    </div>
-
-                    <div class="trainer-section">
-                        <h4>Training Progress</h4>
-                        <p>These are the main areas you can configure for your assistant.</p>
-
-                        <div class="training-example">
-                            <label>STEP 01 — GREETING CUSTOMERS</label>
-                            <p>Set how your AI welcomes new customers.</p>
-                            <button type="button" class="trainer-button secondary"
-                                onclick="showPanel('instructions')">
-                                Configure greeting
-                            </button>
-                        </div>
-
-                        <div class="training-example">
-                            <label>STEP 02 — BUSINESS INSTRUCTIONS</label>
-                            <p>Teach the AI your business rules, tone and response style.</p>
-                            <button type="button" class="trainer-button secondary"
-                                onclick="showPanel('instructions')">
-                                Add instructions
-                            </button>
-                        </div>
-
-                        <div class="training-example">
-                            <label>STEP 03 — CUSTOMER QUESTIONS</label>
-                            <p>Add questions and the answers your AI should learn to give.</p>
-                            <button type="button" class="trainer-button secondary"
-                                onclick="showPanel('examples')">
-                                Add Q&A examples
-                            </button>
-                        </div>
-
-                        <div class="training-example">
-                            <label>STEP 04 — PRODUCT KNOWLEDGE</label>
-                            <p>Use your organization's product catalog and live inventory.</p>
-                            <button type="button" class="trainer-button secondary"
-                                onclick="showPanel('products')">
-                                View product knowledge
-                            </button>
-                        </div>
-                    </div>
-
-                </div>
-
-                {{-- INSTRUCTIONS --}}
-                <div class="trainer-panel" id="panel-instructions">
-
-                    <div class="trainer-section">
-                        <h4>Business Instructions</h4>
-                        <p>Tell your AI how it should behave when communicating with customers.</p>
-
-                        <div class="trainer-field">
-                            <label>Assistant Name</label>
-                            <input type="text" placeholder="e.g. Tanova Assistant">
-                        </div>
-
-                        <div class="trainer-field">
-                            <label>Welcome Message</label>
-                            <textarea placeholder="Hello! Welcome to our store. How can I help you today?"></textarea>
-                        </div>
-
-                        <div class="trainer-field">
-                            <label>Business Instructions</label>
-                            <textarea placeholder="Example: Always be polite. Reply in Bangla when customers use Bangla. Never invent product prices or stock. Check the actual product database before answering."></textarea>
-                        </div>
-
-                        <div class="trainer-field">
-                            <label>Preferred Response Language</label>
-                            <select>
-                                <option>Automatically detect customer language</option>
-                                <option>Bangla</option>
-                                <option>English</option>
-                                <option>Both Bangla and English</option>
-                            </select>
-                        </div>
-
-                        <button type="button" class="trainer-button">
-                            Save Instructions (UI only)
+                        <button type="submit" class="trainer-button" style="margin-top: 12px;">
+                            Save Provider
                         </button>
-                    </div>
-
+                    </form>
                 </div>
 
-                {{-- Q&A TRAINING --}}
-                <div class="trainer-panel" id="panel-examples">
+                <div class="trainer-section">
+                    <h4>Training Progress</h4>
+                    <p>These are the main areas you can configure for your assistant.</p>
 
-                    <div class="trainer-section">
-                        <h4>Question & Answer Training</h4>
-                        <p>
-                            Provide example customer questions and the correct answers.
-                            Your AI can use these examples as guidance.
-                        </p>
-
-                        <div class="trainer-field">
-                            <label>Customer Question</label>
-                            <textarea placeholder="Example: ঢাকার বাইরে ডেলিভারি চার্জ কত?"></textarea>
-                        </div>
-
-                        <div class="trainer-field">
-                            <label>Expected AI Answer</label>
-                            <textarea placeholder="Example: ঢাকার বাইরে ডেলিভারি চার্জ আমাদের নির্ধারিত পলিসি অনুযায়ী প্রযোজ্য হবে।"></textarea>
-                        </div>
-
-                        <button type="button" class="trainer-button" id="add-example">
-                            + Add Training Example
-                        </button>
-                    </div>
-
-                    <div class="trainer-section">
-                        <h4>Training Examples Preview</h4>
-
-                        <div id="example-list">
-                            <div class="training-example">
-                                <label>CUSTOMER QUESTION</label>
-                                <p>Do you deliver outside Dhaka?</p>
-                                <label>EXPECTED ANSWER</label>
-                                <p>Yes, delivery is available outside Dhaka according to our delivery policy.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                {{-- KNOWLEDGEBASE --}}
-                <div class="trainer-panel" id="panel-knowledge">
-
-                    <div class="trainer-section">
-                        <h4>AI Knowledgebase</h4>
-                        <p>Add business information that your assistant can use when answering customers.</p>
-
-                        <div class="trainer-field">
-                            <label>Knowledge Title</label>
-                            <input type="text" placeholder="e.g. Return and Refund Policy">
-                        </div>
-
-                        <div class="trainer-field">
-                            <label>Knowledge Content</label>
-                            <textarea placeholder="Write your business policies, delivery information, return rules, opening hours and other important details..."></textarea>
-                        </div>
-
-                        <button type="button" class="trainer-button">
-                            + Add Knowledge (UI only)
+                    <div class="training-example">
+                        <label>STEP 01 — GREETING CUSTOMERS</label>
+                        <p>Set how your AI welcomes new customers.</p>
+                        <button type="button" class="trainer-button secondary" onclick="showPanel('instructions')">
+                            Configure greeting
                         </button>
                     </div>
 
                     <div class="training-example">
-                        <label>EXAMPLE KNOWLEDGE CATEGORIES</label>
-                        <p>Delivery Policy</p>
-                        <p>Return and Refund Policy</p>
-                        <p>Payment Methods</p>
-                        <p>Business Opening Hours</p>
+                        <label>STEP 02 — BUSINESS INSTRUCTIONS</label>
+                        <p>Teach the AI your business rules, tone and response style.</p>
+                        <button type="button" class="trainer-button secondary" onclick="showPanel('instructions')">
+                            Add instructions
+                        </button>
                     </div>
 
-                </div>
-
-                {{-- PRODUCTS --}}
-                <div class="trainer-panel" id="panel-products">
-
-                    <div class="trainer-section">
-                        <h4>Product Knowledge</h4>
-                        <p>
-                            Your AI assistant can use your organization's existing product
-                            database to answer customer questions.
-                        </p>
-
-                        <div class="training-example">
-                            <label>PRODUCT DATABASE</label>
-                            <p>Product names, descriptions, brands and categories.</p>
-                        </div>
-
-                        <div class="training-example">
-                            <label>LIVE INVENTORY</label>
-                            <p>Product variants, colors, sizes, prices and available stock.</p>
-                        </div>
-
-                        <div class="training-example">
-                            <label>DATA SECURITY</label>
-                            <p>Only products belonging to the current organization will be used.</p>
-                        </div>
-
-                        <span class="status-pill">DATABASE SERVICE AVAILABLE</span>
+                    <div class="training-example">
+                        <label>STEP 03 — CUSTOMER QUESTIONS</label>
+                        <p>Add questions and the answers your AI should learn to give.</p>
+                        <button type="button" class="trainer-button secondary" onclick="showPanel('examples')">
+                            Add Q&amp;A examples
+                        </button>
                     </div>
 
+                    <div class="training-example">
+                        <label>STEP 04 — PRODUCT KNOWLEDGE</label>
+                        <p>Use your organization's product catalog and live inventory.</p>
+                        <button type="button" class="trainer-button secondary" onclick="showPanel('products')">
+                            View product knowledge
+                        </button>
+                    </div>
                 </div>
-
-                {{-- PROVIDERS --}}
-                <div class="trainer-panel" id="panel-providers">
-
-                    <div class="trainer-section">
-                        <h4>AI Provider Configuration</h4>
-                        <p>Choose an AI provider or configure automatic provider fallback.</p>
-
-                      
-<form action="{{ route('organization.ai-assistant.provider.save') }}" method="POST">
-    @csrf
-
-    <div class="trainer-field">
-        <label>Provider Mode</label>
-
-        <div class="mode-options">
-            <label class="mode-option">
-                <input type="radio" name="provider-mode" value="auto" checked>
-                Automatic
-                <p>Switch providers when limits are reached.</p>
-            </label>
-
-            <label class="mode-option">
-                <input type="radio" name="provider-mode" value="manual">
-                Manual
-                <p>Use your selected provider.</p>
-            </label>
-        </div>
-    </div>
-
-    <div class="trainer-field">
-        <label>Primary AI Provider</label>
-        <select class="provider-select" id="provider-choice" name="provider">
-            <option value="gemini" {{ $selectedProvider === 'gemini' ? 'selected' : '' }}>
-                Google Gemini
-            </option>
-            <option value="groq" {{ $selectedProvider === 'groq' ? 'selected' : '' }}>
-                Groq
-            </option>
-        </select>
-    </div>
-
-    <h4 style="margin: 20px 0 10px;">Fallback Priority Preview</h4>
-
-    <div class="provider-list">
-        <div class="provider-row">
-            <span class="priority-number">1</span>
-            <div class="provider-icon">G</div>
-            <div class="provider-info">
-                <strong>Google Gemini</strong>
-                <span>Available provider</span>
             </div>
-        </div>
 
-        <div class="provider-row">
-            <span class="priority-number">2</span>
-            <div class="provider-icon">G</div>
-            <div class="provider-info">
-                <strong>Groq</strong>
-                <span>Available provider</span>
-            </div>
-        </div>
-    </div>
+            <div class="trainer-panel" id="panel-instructions">
+                <div class="trainer-section">
+                    <h4>Business Instructions</h4>
 
-    <div class="ui-notice">
-        Select your primary AI provider and save your settings.
-    </div>
+                    <form action="{{ route('organization.ai-assistant.instructions.save') }}" method="POST">
+                        @csrf
 
-    <button type="submit" class="trainer-button" style="margin-top:15px;">
-        Save Provider Settings
-    </button>
-</form>
-
-
-                {{-- TEST AI --}}
-                <div class="trainer-panel" id="panel-test">
-
-                    <div class="trainer-section">
-                        <h4>Test Your AI Assistant</h4>
-                        <p>Try sample customer questions to preview the assistant experience.</p>
+                      <input type="hidden" name="return_panel" value="instructions">
+                        <div class="trainer-field">
+                            <label for="assistant_name">Assistant Name</label>
+                            <input
+                                id="assistant_name"
+                                name="assistant_name"
+                                type="text"
+                                value="{{ old('assistant_name', $aiSetting?->assistant_name) }}"
+                                placeholder="e.g. Tanova Assistant"
+                            >
+                        </div>
 
                         <div class="trainer-field">
-                            <label>Customer Message</label>
-                            <textarea placeholder="Ask something about your products or business..."></textarea>
+                            <label for="welcome_message">Welcome Message</label>
+                            <textarea
+                                id="welcome_message"
+                                name="welcome_message"
+                                placeholder="Hello! Welcome to our store. How can I help you today?"
+                            >{{ old('welcome_message', $aiSetting?->welcome_message) }}</textarea>
                         </div>
 
-                        <button type="button" class="trainer-button">
-                            Run Test (Coming Soon)
-                        </button>
-
-                        <div class="ui-notice">
-                            The test interface is a preview. Live AI testing will be connected
-                            after the trainer configuration is implemented.
+                        <div class="trainer-field">
+                            <label for="instructions">Business Instructions</label>
+                            <textarea
+                                id="instructions"
+                                name="instructions"
+                                placeholder="Tell the AI how it should reply to customers."
+                            >{{ old('instructions', $aiSetting?->instructions) }}</textarea>
                         </div>
+
+                        @php
+                            $language = old(
+                                'response_language',
+                                $aiSetting?->response_language ?? 'auto'
+                            );
+                        @endphp
+
+                        <div class="trainer-field">
+                            <label for="response_language">Preferred Response Language</label>
+                            <select id="response_language" name="response_language">
+                                <option value="auto" @selected($language === 'auto')>Automatically detect customer language</option>
+                                <option value="bn" @selected($language === 'bn')>Bangla</option>
+                                <option value="en" @selected($language === 'en')>English</option>
+                                <option value="both" @selected($language === 'both')>Both Bangla and English</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="trainer-button">Save Instructions</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="trainer-panel" id="panel-examples">
+                <div class="trainer-section">
+                    <h4>Question &amp; Answer Training</h4>
+                    <p>Add a customer question and the answer your assistant should use.</p>
+
+                    <form action="{{ route('organization.ai-assistant.training-examples.store') }}" method="POST">
+                        @csrf
+
+                        <div class="trainer-field">
+                            <label for="training-question">Customer Question</label>
+                            <textarea
+                                id="training-question"
+                                name="question"
+                                required
+                                maxlength="5000"
+                                placeholder="Example: Do you deliver outside Dhaka?"
+                            >{{ old('question') }}</textarea>
+                        </div>
+
+                        <div class="trainer-field">
+                            <label for="training-answer">Expected AI Answer</label>
+                            <textarea
+                                id="training-answer"
+                                name="answer"
+                                required
+                                maxlength="5000"
+                                placeholder="Write the answer your assistant should give."
+                            >{{ old('answer') }}</textarea>
+                        </div>
+
+                        <button type="submit" class="trainer-button">Save Training Example</button>
+                    </form>
+                </div>
+
+                <div class="trainer-section">
+                    <h4>Saved Training Examples</h4>
+
+                    @forelse ($trainingExamples as $example)
+                        <div class="training-example">
+                            <label>CUSTOMER QUESTION</label>
+                            <p>{{ $example->question }}</p>
+
+                            <label>EXPECTED ANSWER</label>
+                            <p>{{ $example->answer }}</p>
+
+                            <form
+                                action="{{ route('organization.ai-assistant.training-examples.destroy', $example->id) }}"
+                                method="POST"
+                                onsubmit="return confirm('Delete this training example?')"
+                            >
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit" class="trainer-button">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    @empty
+                        <p>No training examples saved yet.</p>
+                    @endforelse
+                </div>
+            </div>
+
+           <div class="trainer-panel" id="panel-knowledge">
+    <div class="trainer-section">
+        <h4>AI Knowledgebase</h4>
+        <p>Add business information your assistant can use when answering customers.</p>
+
+        <form action="{{ route('organization.ai-assistant.knowledge-entries.store') }}"
+              method="POST">
+            @csrf
+
+            <div class="trainer-field">
+                <label for="knowledge-title">Knowledge Title</label>
+                <input id="knowledge-title"
+                       type="text"
+                       name="title"
+                       value="{{ old('title') }}"
+                       maxlength="255"
+                       required
+                       placeholder="e.g. Delivery Policy">
+
+                @error('title')
+                    <p>{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="trainer-field">
+                <label for="knowledge-content">Knowledge Content</label>
+                <textarea id="knowledge-content"
+                          name="content"
+                          maxlength="20000"
+                          required
+                          placeholder="Write your business policy or information.">{{ old('content') }}</textarea>
+
+                @error('content')
+                    <p>{{ $message }}</p>
+                @enderror
+            </div>
+
+            <button type="submit" class="trainer-button">Save Knowledge</button>
+        </form>
+    </div>
+
+    <div class="trainer-section">
+        <h4>Saved Knowledge</h4>
+
+        @forelse ($knowledgeEntries as $entry)
+            <div class="training-example">
+                <label>{{ $entry->title }}</label>
+                <p>{{ $entry->content }}</p>
+
+                <form action="{{ route('organization.ai-assistant.knowledge-entries.destroy', $entry->id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Delete this knowledge entry?')">
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit" class="trainer-button">Delete</button>
+                </form>
+            </div>
+        @empty
+            <p>No knowledge entries saved yet.</p>
+        @endforelse
+    </div>
+</div>
+
+            <div class="trainer-panel" id="panel-products">
+                <div class="trainer-section">
+                    <h4>Product Knowledge</h4>
+                    <p>
+                        Your AI assistant can use your organization's existing product
+                        database to answer customer questions.
+                    </p>
+
+                    <div class="training-example">
+                        <label>PRODUCT DATABASE</label>
+                        <p>Product names, descriptions, brands and categories.</p>
                     </div>
 
-                </div>
+                    <div class="training-example">
+                        <label>LIVE INVENTORY</label>
+                        <p>Product variants, colors, sizes, prices and available stock.</p>
+                    </div>
 
+                    <div class="training-example">
+                        <label>DATA SECURITY</label>
+                        <p>Only products belonging to the current organization will be used.</p>
+                    </div>
+
+                    <span class="status-pill">DATABASE SERVICE AVAILABLE</span>
+                </div>
             </div>
 
-            {{-- RIGHT STATUS PANEL --}}
-            <div class="trainer-side">
+            <div class="trainer-panel" id="panel-providers">
+                <div class="trainer-section">
+                    <h4>AI Provider Configuration</h4>
+                    <p>Choose your primary AI provider.</p>
 
-                <div class="readiness">
-                    <div class="readiness-circle">--%</div>
-                    <p>AI TRAINING READINESS</p>
+                    <form action="{{ route('organization.ai-assistant.provider.save') }}" method="POST">
+                        @csrf
+
+                        <div class="trainer-field">
+                            <label for="provider-choice">Primary AI Provider</label>
+                            <select class="provider-select" id="provider-choice" name="provider">
+                                <option value="gemini" {{ $selectedProvider === 'gemini' ? 'selected' : '' }}>
+                                    Google Gemini
+                                </option>
+                                <option value="groq" {{ $selectedProvider === 'groq' ? 'selected' : '' }}>
+                                    Groq
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="ui-notice">
+                            Select your primary provider and save your settings.
+                        </div>
+
+                        <div class="trainer-field">
+                            <label for="provider-mode">Provider Mode</label>
+
+                            <select class="provider-select"
+                                    id="provider-mode"
+                                    name="provider_mode">
+                                <option value="auto"
+                                    {{ old('provider_mode', $selectedProviderMode) === 'auto' ? 'selected' : '' }}>
+                                    Automatic — switch providers if one fails
+                                </option>
+
+                                <option value="manual"
+                                    {{ old('provider_mode', $selectedProviderMode) === 'manual' ? 'selected' : '' }}>
+                                    Manual — use only the selected provider
+                                </option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="trainer-button" style="margin-top: 15px;">
+                            Save Provider Settings
+                        </button>
+                    </form>
                 </div>
-
-                <div class="side-heading">YOUR AI ASSISTANT</div>
-
-                <div class="side-item">
-                    <strong>◉ Assistant Status</strong>
-                    <span>Configuration preview</span>
-                </div>
-
-                <div class="side-item">
-                    <strong>✦ Selected Provider</strong>
-                    <span id="selected-provider-label">Google Gemini</span>
-                </div>
-
-                <div class="side-item">
-                    <strong>▤ Knowledgebase</strong>
-                    <span>Not configured yet</span>
-                </div>
-
-                <div class="side-item">
-                    <strong>▣ Product Database</strong>
-                    <span>Connected to organization products</span>
-                </div>
-
-                <div class="side-item">
-                    <strong>♙ Human Support</strong>
-                    <span>Organization inbox available</span>
-                </div>
-
-                <div class="ui-notice">
-                    Training progress and readiness will be calculated
-                    from saved configurations in a future update.
-                </div>
-
             </div>
 
+            <div class="trainer-panel" id="panel-test">
+                <div class="trainer-section">
+                    <h4>Test Your AI Assistant</h4>
+                    <p>Try a question without creating a customer chat.</p>
+
+                    <form action="{{ route('organization.ai-assistant.test') }}" method="POST">
+                        @csrf
+
+                        <div class="trainer-field" style="margin-top: 18px;">
+                            <label for="test-message">Customer Message</label>
+                            <textarea
+                                id="test-message"
+                                name="test_message"
+                                required
+                                maxlength="5000"
+                                placeholder="Ask something about your products or business..."
+                            >{{ old('test_message', session('ai_test_question')) }}</textarea>
+
+                            @error('test_message')
+                                <p>{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <button type="submit" class="trainer-button">Run Test</button>
+                    </form>
+
+                    @if (session('ai_test_response'))
+                        @php
+                            $responseText = e(session('ai_test_response'));
+
+                            $responseText = preg_replace_callback(
+                                '~https?://[^\s<]+~',
+                                function ($matches) {
+                                    $url = $matches[0];
+
+                                    return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer">'
+                                        . $url
+                                        . '</a>';
+                                },
+                                $responseText
+                            );
+                        @endphp
+
+                        <div class="training-example ai-test-response" style="margin-top: 18px;">
+                            <label>AI RESPONSE</label>
+                            <p>{!! nl2br($responseText) !!}</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <div class="trainer-side">
+            <div class="readiness">
+              <div class="readiness-circle" style="--readiness: {{ $readiness }}%;">
+    <span>{{ $readiness }}%</span>
+</div>
+                <p>AI TRAINING READINESS</p>
+            </div>
+
+            <div class="side-heading">YOUR AI ASSISTANT</div>
+
+            <div class="side-item">
+                <strong>◉ Assistant Status</strong>
+                <span>Configuration preview</span>
+            </div>
+
+            <div class="side-item">
+                <strong>✦ Selected Provider</strong>
+                <span id="selected-provider-label">
+                    {{ $selectedProvider === 'groq' ? 'Groq' : 'Google Gemini' }}
+                </span>
+            </div>
+
+            <div class="side-item">
+                <strong>▤ Knowledgebase</strong>
+                <span>Not configured yet</span>
+            </div>
+
+            <div class="side-item">
+                <strong>▣ Product Database</strong>
+                <span>Connected to organization products</span>
+            </div>
+
+            <div class="side-item">
+                <strong>♡ Human Support</strong>
+                <span>Organization inbox available</span>
+            </div>
+
+            <div class="ui-notice">
+                Training progress and readiness will be calculated from saved configurations in a future update.
+            </div>
         </div>
 
     </div>
-
 </div>
-
 @endsection
 
 @push('scripts')
@@ -952,7 +998,6 @@
         });
 
         const selectedPanel = document.getElementById('panel-' + name);
-
         const selectedButton = document.querySelector(
             '.trainer-menu button[data-panel="' + name + '"]'
         );
@@ -970,7 +1015,6 @@
             document.getElementById('panel-description').textContent = panelTitles[name][1];
         }
 
-        // Reset scroll when changing tabs
         document.querySelector('.trainer-main').scrollTop = 0;
     }
 
@@ -982,9 +1026,7 @@
 
     const providerNames = {
         gemini: 'Google Gemini',
-        openai: 'OpenAI (ChatGPT)',
-        claude: 'Anthropic (Claude)',
-        openrouter: 'OpenRouter'
+        groq: 'Groq'
     };
 
     function updateProvider(value) {
@@ -1003,43 +1045,12 @@
         updateProvider(this.value);
     });
 
-    document.getElementById('add-example').addEventListener('click', function () {
-        const fields = document.querySelectorAll('#panel-examples textarea');
+    updateProvider(@json($selectedProvider));
 
-        const question = fields[0].value.trim();
-        const answer = fields[1].value.trim();
+   const panelFromHash = window.location.hash.substring(1);
 
-        if (!question || !answer) {
-            alert('Please enter both a customer question and an expected answer.');
-            return;
-        }
-
-        const example = document.createElement('div');
-        example.className = 'training-example';
-
-        const questionLabel = document.createElement('label');
-        questionLabel.textContent = 'CUSTOMER QUESTION';
-
-        const questionText = document.createElement('p');
-        questionText.textContent = question;
-
-        const answerLabel = document.createElement('label');
-        answerLabel.textContent = 'EXPECTED ANSWER';
-
-        const answerText = document.createElement('p');
-        answerText.textContent = answer;
-
-        example.append(
-            questionLabel,
-            questionText,
-            answerLabel,
-            answerText
-        );
-
-        document.getElementById('example-list').appendChild(example);
-
-        fields[0].value = '';
-        fields[1].value = '';
-    });
+if (panelTitles[panelFromHash]) {
+    showPanel(panelFromHash);
+}
 </script>
 @endpush

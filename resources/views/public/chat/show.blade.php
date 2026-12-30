@@ -73,6 +73,10 @@
             overflow-wrap: anywhere;
         }
 
+        .message p {
+    white-space: pre-line;
+}
+
         .customer {
             background: #dcecff;
             margin-left: auto;
@@ -211,7 +215,23 @@
                     {{ $message->sender_type === 'customer' ? 'You' : $conversation->organization->name }}
                 </div>
 
-                <p>{{ $message->message }}</p>
+               @php
+    $messageText = e($message->message);
+
+    $messageText = preg_replace_callback(
+        '~https?://[^\s<]+~',
+        function ($matches) {
+            $url = $matches[0];
+
+            return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer">'
+                . $url
+                . '</a>';
+        },
+        $messageText
+    );
+@endphp
+
+<p>{!! nl2br($messageText) !!}</p>
 
                 @if($message->attachment)
                     <a class="attachment"

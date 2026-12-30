@@ -365,3 +365,583 @@
         padding: 17px;
     }
 }
+/* Conversations inbox layout */
+.inbox-page {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    min-height: calc(100vh - 150px);
+    background: #fff;
+    border: 1px solid #e3edf7;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.inbox-list {
+    min-width: 0;
+    background: #fff;
+    border-right: 1px solid #e3edf7;
+}
+
+.inbox-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1px solid #e3edf7;
+}
+
+.inbox-list-header h2 {
+    margin: 0;
+    color: #243b53;
+    font-size: 20px;
+}
+
+.inbox-list-header > span {
+    min-width: 28px;
+    padding: 4px 8px;
+    border-radius: 14px;
+    background: #e5f1ff;
+    color: #2877bd;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.inbox-list-item,
+.inbox-list-item:visited {
+    display: flex;
+    gap: 12px;
+    padding: 15px;
+    color: #34495e;
+    text-decoration: none;
+    border-bottom: 1px solid #edf1f5;
+    transition: background 0.15s ease;
+}
+
+.inbox-list-item:hover {
+    background: #f2f7fd;
+}
+
+.inbox-channel-icon {
+    display: flex;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e5f1ff;
+    color: #2877bd;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.inbox-channel-icon.channel-facebook {
+    background: #e7efff;
+    color: #1877f2;
+}
+
+.inbox-channel-icon.channel-instagram {
+    background: #fce8f3;
+    color: #c13584;
+}
+
+.inbox-channel-icon.channel-whatsapp {
+    background: #e5f8ec;
+    color: #20a05a;
+}
+
+.inbox-channel-icon.channel-sms {
+    background: #f0eaff;
+    color: #7651c9;
+}
+
+.inbox-item-content {
+    display: block;
+    flex: 1;
+    min-width: 0;
+}
+
+.inbox-item-top,
+.inbox-item-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.inbox-item-top strong {
+    overflow: hidden;
+    color: #243b53;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inbox-item-top small,
+.inbox-item-bottom > small {
+    flex: 0 0 auto;
+    color: #8796a8;
+    font-size: 11px;
+}
+
+.inbox-item-preview {
+    display: block;
+    margin: 7px 0;
+    overflow: hidden;
+    color: #718096;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inbox-item-bottom .conversation-badge {
+    padding: 4px 9px;
+    font-size: 10px;
+}
+
+.conversation-badge.pending {
+    background: #fff3d9;
+    color: #a56a00;
+}
+
+.inbox-empty-list {
+    padding: 24px 18px;
+    color: #718096;
+    text-align: center;
+}
+
+.inbox-pagination {
+    padding: 12px;
+}
+
+.inbox-empty-panel {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    background: #f8fbff;
+    text-align: center;
+}
+
+.inbox-empty-content h2 {
+    margin: 0 0 8px;
+    color: #243b53;
+}
+
+.inbox-empty-content p {
+    margin: 0;
+    color: #718096;
+}
+
+@media (max-width: 760px) {
+    .inbox-page {
+        grid-template-columns: 1fr;
+    }
+
+    .inbox-list {
+        border-right: 0;
+    }
+
+    .inbox-empty-panel {
+        min-height: 220px;
+        border-top: 1px solid #e3edf7;
+    }
+}
+
+.inbox-list-item.selected {
+    background: #eaf3fd;
+}
+
+.inbox-chat-panel {
+    display: flex;
+    min-width: 0;
+    min-height: calc(100vh - 150px);
+    flex-direction: column;
+    background: #fff;
+}
+
+.inbox-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 22px;
+    border-bottom: 1px solid #e3edf7;
+}
+
+.inbox-chat-header h2 {
+    margin: 0 0 5px;
+    color: #243b53;
+    font-size: 18px;
+}
+
+.inbox-chat-header p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+.inbox-status-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inbox-status-form select,
+.inbox-status-form button {
+    padding: 8px 10px;
+    border: 1px solid #d5e0eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #34495e;
+}
+
+.inbox-status-form button {
+    background: #2877bd;
+    color: #fff;
+    cursor: pointer;
+}
+
+.inbox-chat-messages {
+    flex: 1;
+    min-height: 250px;
+    max-height: none;
+}
+
+.inbox-message-form {
+    border-top: 1px solid #e3edf7;
+}
+
+.inbox-message-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d5e0eb;
+    border-radius: 8px;
+    resize: vertical;
+}
+
+.inbox-compose-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.inbox-alert {
+    margin: 12px 18px 0;
+}
+
+@media (max-width: 760px) {
+    .inbox-chat-panel {
+        min-height: 65vh;
+    }
+
+    .inbox-chat-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .inbox-status-form {
+        width: 100%;
+    }
+}
+
+
+/* Keep the inbox panes in place; scroll only the message history */
+.inbox-page {
+    height: calc(100vh - 150px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+.inbox-list {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.inbox-chat-panel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.inbox-chat-header {
+    flex: 0 0 auto;
+}
+
+.inbox-chat-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.inbox-message-form,
+.inbox-chat-panel > .closed-notice {
+    flex: 0 0 auto;
+}
+
+.inbox-chat-header {
+    min-height: 78px;
+    padding: 14px 22px;
+    background: #fff;
+}
+
+.inbox-chat-person {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.inbox-customer-avatar {
+    display: flex;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e5f1ff;
+    color: #2877bd;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.inbox-chat-identity {
+    min-width: 0;
+}
+
+.inbox-chat-identity h2 {
+    margin: 0 0 7px;
+    color: #243b53;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.inbox-chat-meta {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #718096;
+    font-size: 12px;
+}
+
+.inbox-channel-pill {
+    padding: 4px 9px;
+    border-radius: 12px;
+    background: #f0f4f8;
+    color: #52677d;
+    font-weight: 600;
+}
+
+.inbox-channel-pill.channel-facebook {
+    background: #e7efff;
+    color: #1877f2;
+}
+
+.inbox-channel-pill.channel-instagram {
+    background: #fce8f3;
+    color: #c13584;
+}
+
+.inbox-channel-pill.channel-whatsapp {
+    background: #e5f8ec;
+    color: #20834b;
+}
+
+.inbox-avatar-wrap {
+    position: relative;
+    display: block;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+}
+
+.inbox-avatar-wrap .inbox-customer-avatar,
+.inbox-customer-photo {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.inbox-avatar-wrap .inbox-customer-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e5f1ff;
+    color: #2877bd;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.inbox-platform-mark {
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #2877bd;
+    color: #fff;
+}
+
+.inbox-platform-mark svg {
+    display: block;
+    width: 13px;
+    height: 13px;
+}
+
+.channel-mark-facebook {
+    background: #1877f2;
+}
+
+.channel-mark-instagram {
+    background: #c13584;
+}
+
+.channel-mark-whatsapp {
+    background: #20a05a;
+}
+
+.channel-mark-website,
+.channel-mark-sms {
+    background: #718096;
+}
+
+.inbox-header-photo {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+}
+
+.conversation-closed-notice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid #f0dca9;
+    background: #fff8e8;
+    color: #76520a;
+}
+
+.closed-notice-icon {
+    display: flex;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f5e5bd;
+    font-weight: 700;
+}
+
+.closed-notice-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+}
+
+.closed-notice-text strong {
+    color: #604306;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .conversation-closed-notice {
+        justify-content: flex-start;
+        padding: 12px;
+    }
+}
+
+.order-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 18px 0;
+}
+
+.order-info-card {
+    padding: 20px;
+    border: 1px solid #dce6f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.order-info-card h3 {
+    margin: 0 0 14px;
+    color: #243b53;
+    font-size: 17px;
+}
+
+.order-info-card p {
+    margin: 9px 0;
+    color: #405b78;
+    line-height: 1.5;
+}
+
+.order-items-card,
+.order-update-card {
+    margin-top: 18px;
+}
+
+.order-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.order-form-grid .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.order-form-grid label {
+    color: #405b78;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.order-form-grid input,
+.order-form-grid select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbdbea;
+    border-radius: 8px;
+    background: #fff;
+    color: #243b53;
+    font: inherit;
+}
+
+.order-review-note {
+    margin: 18px 0;
+    padding: 14px 16px;
+    border: 1px solid #f0dca9;
+    border-radius: 9px;
+    background: #fff8e8;
+    color: #76520a;
+    line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+    .order-details-grid,
+    .order-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Organization extends Model
 {
@@ -82,4 +83,15 @@ class Organization extends Model
     {
         return $this->hasMany(Conversation::class);
     }
+
+    public function aiTrainingExamples(): HasMany
+{
+    return $this->hasMany(OrganizationAITrainingExample::class);
+}
+
+public function aiKnowledgeEntries(): HasMany
+{
+    return $this->hasMany(OrganizationAIKnowledgeEntry::class);
+}
+
 }

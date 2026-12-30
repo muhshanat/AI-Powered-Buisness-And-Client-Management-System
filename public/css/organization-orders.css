@@ -165,3 +165,121 @@
         flex-wrap: wrap;
     }
 }
+/* Order request details layout */
+.order-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.order-info-card {
+    padding: 22px;
+    border: 1px solid #dce6f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.order-info-card h3 {
+    margin: 0 0 16px;
+    color: #193b5a;
+    font-size: 17px;
+}
+
+.order-info-card p {
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf1f6;
+    color: #50657a;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.order-info-card p:last-child {
+    border-bottom: 0;
+}
+
+.order-info-card p strong {
+    color: #294866;
+}
+
+.order-items-card,
+.order-update-card {
+    margin-top: 18px;
+}
+
+.order-items-card .order-table {
+    margin-top: 12px;
+}
+
+.order-update-card {
+    background: #f9fbfe;
+}
+
+.order-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.order-form-grid .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.order-form-grid label {
+    color: #405b78;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.order-form-grid input,
+.order-form-grid select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbdbea;
+    border-radius: 8px;
+    background: #fff;
+    color: #243b53;
+    font: inherit;
+}
+
+.order-form-grid input:focus,
+.order-form-grid select:focus {
+    border-color: #3287d8;
+    outline: 3px solid rgba(50, 135, 216, 0.12);
+}
+
+.order-review-note {
+    margin: 18px 0;
+    padding: 15px 18px;
+    border: 1px solid #f0dca9;
+    border-radius: 10px;
+    background: #fff8e8;
+    color: #76520a;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.order-source-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+@media (max-width: 800px) {
+    .order-details-grid,
+    .order-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-info-card {
+        padding: 18px;
+    }
+}
